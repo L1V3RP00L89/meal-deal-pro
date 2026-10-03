@@ -911,6 +911,21 @@
     "read-the-docs": "Read the docs"
   },
   "data-pages": {
+    "food-prices": {
+      "title": "Food Prices",
+      "description": "Set a price for each food in one place. Prices drive recipe, meal plan and shopping list cost estimates.",
+      "price-pounds": "Price",
+      "unpriced-only": "Unpriced only",
+      "priced-count": "{priced} of {total} priced",
+      "save-changes": "Save changes ({count})",
+      "saved": "Prices saved",
+      "save-failed": "{count} price(s) failed to save",
+      "no-results": "No foods match",
+      "import": "Import prices",
+      "import-help": "One food per line: name, price in pounds, quantity, unit. For example: Plain flour, 0.70, 1500, g. Imported prices are only filled in; review them, then save.",
+      "import-applied": "{count} price(s) filled in. Review them, then save.",
+      "import-problems": "Skipped: {problems}"
+    },
     "foods": {
       "delete-affects-recipes": "Warning: this food is used in {count} recipe(s). Deleting it will leave an empty ingredient in the recipe(s).",
       "delete-affects-recipes-more": "View all {count} recipes",
