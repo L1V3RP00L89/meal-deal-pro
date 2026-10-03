@@ -381,6 +381,9 @@ class Recipe(RecipeSummary):
             .joinedload(IngredientFoodModel.label),
             selectinload(RecipeModel.recipe_ingredient)
             .joinedload(RecipeIngredientModel.food)
+            .joinedload(IngredientFoodModel.price_unit),
+            selectinload(RecipeModel.recipe_ingredient)
+            .joinedload(RecipeIngredientModel.food)
             .selectinload(IngredientFoodModel.substitutions)
             .joinedload(IngredientFoodSubstitutionModel.substitute_food),
             selectinload(RecipeModel.recipe_ingredient)

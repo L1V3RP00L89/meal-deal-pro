@@ -222,6 +222,18 @@ task docker:prod        # Build and run production Docker compose
 - **Dev containers:** This project uses VS Code dev containers - leverage the pre-configured environment
 - **Task commands:** Use `task` commands instead of direct tool invocation for consistency
 
+## Meal Deal Pro: Environments & Deployment Workflow
+
+This fork (`origin` = `L1V3RP00L89/meal-deal-pro`, `upstream` = `mealie-recipes/mealie`) runs three separate instances locally. Treat them as separate roles — do not collapse them:
+
+- **Dev (`task py` + `task ui`, ports 9000/3000, SQLite, disposable DB):** All feature work (Phase 0.5 onward) happens here. Data is throwaway — safe to break, re-migrate, and reset freely while iterating.
+- **Dev w/ Postgres (`task py:postgres`, requires `task dev:services`):** Same purpose as above, used only when testing Postgres-specific behavior. Note: the Postgres container's host port is remapped to **5433** (not the default 5432) in `docker/docker-compose.dev.yml` and `Taskfile.yml`'s `py:postgres` task, because this machine already runs a native PostgreSQL 12 install on 5432.
+- **Production (`task docker:prod`, port 9091, Docker, SQLite, persistent volume `mealie-data`):** This is the real household instance — Kris's wife has her own login and uses it day to day via Tailscale. **Treat this as live user data.** Never point feature-branch work at it directly.
+
+**Promotion workflow:** finish and test a phase in dev first → back up the `mealie-data` Docker volume → rebuild/restart the production container (`task docker:prod`) to pick up new code and run its Alembic migration against the real data. Only then is a feature "shipped" to the household.
+
+The `upstream` remote exists so Mealie's own updates can be pulled in later — it is a pull-only source, not a push target.
+
 ## Key Files to Reference
 
 - `Taskfile.yml` - All development commands and workflows

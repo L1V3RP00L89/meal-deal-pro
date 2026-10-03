@@ -1,10 +1,10 @@
-/* tslint:disable */
-
-/**
-/* This file was automatically generated from pydantic models by running pydantic2ts.
-/* Do not modify it by hand - just update the pydantic models and then re-run the script
-*/
-
+export interface _Master_ {
+  MultiPurposeLabelCreate: MultiPurposeLabelCreate;
+  MultiPurposeLabelOut: MultiPurposeLabelOut;
+  MultiPurposeLabelSave: MultiPurposeLabelSave;
+  MultiPurposeLabelSummary: MultiPurposeLabelSummary;
+  MultiPurposeLabelUpdate: MultiPurposeLabelUpdate;
+}
 export interface MultiPurposeLabelCreate {
   name: string;
   color?: string;

@@ -61,6 +61,17 @@
         </v-card>
       </v-menu>
       <v-btn :icon="$globals.icons.chevronRight" flat rounded="md" density="comfortable" @click="() => changeWeek(1)" />
+      <v-chip
+        v-if="costSummary && costSummary.pricedEntryCount > 0"
+        class="mb-2 align-self-center"
+        color="primary"
+        variant="flat"
+      >
+        <v-icon start>
+          {{ $globals.icons.currencyGbp }}
+        </v-icon>
+        {{ $t('meal-plan.week-total') }}: £{{ formatPence(costSummary.totalCostPence) }}
+      </v-chip>
     </div>
     <div class="d-flex justify-end">
       <BaseButtonGroup
@@ -104,6 +115,7 @@
       <NuxtPage
         :mealplans="mealsByDate"
         :actions="actions"
+        :daily-costs="dailyCostByDate"
       />
     </div>
 
@@ -116,6 +128,7 @@ import { addDays, differenceInCalendarDays, format, isSameDay, isValid, parseISO
 import RecipeDialogAddToShoppingList from "~/components/Domain/Recipe/RecipeDialogAddToShoppingList.vue";
 import { useAddToShoppingListDialog } from "~/composables/shopping-list-page/use-add-to-shopping-list-dialog";
 import { useMealplans } from "~/composables/use-group-mealplan";
+import { useMealplanCost } from "~/composables/use-mealplan-cost";
 import { useHouseholdSelf } from "~/composables/use-households";
 import { useUserMealPlanPreferences } from "~/composables/use-users/preferences";
 
@@ -232,6 +245,11 @@ watch(weekRange, (newRange) => {
 }, { immediate: true });
 
 const { mealplans, actions } = useMealplans(weekRange);
+const { costSummary, dailyCostByDate } = useMealplanCost(weekRange);
+
+function formatPence(pence: number): string {
+  return (pence / 100).toFixed(2);
+}
 
 function filterMealByDate(date: Date) {
   if (!mealplans.value) return [];

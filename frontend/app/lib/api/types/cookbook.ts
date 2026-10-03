@@ -1,14 +1,15 @@
-/* tslint:disable */
-
-/**
-/* This file was automatically generated from pydantic models by running pydantic2ts.
-/* Do not modify it by hand - just update the pydantic models and then re-run the script
-*/
-
 export type LogicalOperator = "AND" | "OR";
 export type RelationalKeyword = "IS" | "IS NOT" | "IN" | "NOT IN" | "CONTAINS ALL" | "LIKE" | "NOT LIKE";
 export type RelationalOperator = "=" | "<>" | ">" | "<" | ">=" | "<=";
 
+export interface _Master_ {
+  CookbookHousehold: CookbookHousehold;
+  CreateCookBook: CreateCookBook;
+  ReadCookBook: ReadCookBook;
+  SaveCookBook: SaveCookBook;
+  UpdateCookBook: UpdateCookBook;
+  QueryFilterJSON: QueryFilterJSON;
+}
 export interface CookbookHousehold {
   id: string;
   name: string;

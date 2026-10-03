@@ -15,9 +15,11 @@
 </svg>
   </a>
 
-  <h3 align="center">Mealie</h3>
+  <h3 align="center">Meal Deal Pro</h3>
 
   <p align="center">
+    Fork of <a href="https://github.com/mealie-recipes/mealie">Mealie</a> (AGPL-3.0)
+    <br />
     A Place For All Your Recipes
     <br />
     <a href="https://docs.mealie.io/"><strong>Explore the docs »</strong></a>
@@ -38,7 +40,7 @@
 
 # About The Project
 
-Mealie is a self hosted recipe manager, meal planner and shopping list with a RestAPI backend and a reactive frontend built in Vue for a pleasant user experience for the whole family. Easily add recipes into your database by providing the URL and Mealie will automatically import the relevant data, or add a family recipe with the UI editor. Mealie also provides an API for interactions from 3rd party applications.
+Meal Deal Pro is a self hosted recipe manager, meal planner and shopping list with a RestAPI backend and a reactive frontend built in Vue for a pleasant user experience for the whole family. Easily add recipes into your database by providing the URL and Meal Deal Pro will automatically import the relevant data, or add a family recipe with the UI editor. Meal Deal Pro also provides an API for interactions from 3rd party applications.
 
 - [Remember to join the Discord](https://discord.gg/QuStdQGSGK)!
 - [Documentation](https://docs.mealie.io/)

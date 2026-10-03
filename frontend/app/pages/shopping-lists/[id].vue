@@ -97,6 +97,12 @@
                   color: isSearchOpen ? 'primary' : undefined,
                 }] : []),
                 {
+                  icon: $globals.icons.book,
+                  text: groupByRecipe ? $t('shopping-list.group-by-label') : $t('shopping-list.group-by-recipe'),
+                  event: 'toggle-group-mode',
+                  color: groupByRecipe ? 'primary' : undefined,
+                },
+                {
                   icon: $globals.icons.contentCopy,
                   text: '',
                   event: 'edit',
@@ -138,6 +144,7 @@
                 },
               ]"
               @search="toggleSearch"
+              @toggle-group-mode="groupByRecipe = !groupByRecipe"
               @edit="edit = true"
               @three-dot="threeDot = true"
               @check="openCheckAll"
@@ -216,17 +223,25 @@
         />
       </div>
 
+      <v-banner v-if="groupByRecipe && listCost && listCost.pricedItemCount > 0" class="mb-2" density="compact">
+        {{ $t('shopping-list.estimated-total') }}: £{{ (listCost.totalCostPence / 100).toFixed(2) }}
+        <span v-if="listCost.unpricedItemCount > 0" class="text-caption text-disabled ml-2">
+          ({{ $t('shopping-list.estimated-total-unpriced', { count: listCost.unpricedItemCount }) }})
+        </span>
+      </v-banner>
+
       <TransitionGroup name="scroll-x-transition">
-        <template v-for="(value, key) in itemsByLabel" :key="key">
+        <template v-for="(value, key) in (groupByRecipe ? itemsByRecipe : itemsByLabel)" :key="key">
           <BaseExpansionPanels v-if="hasMatches(value)" :v-model="0" start-open>
             <v-expansion-panel class="shopping-list-section">
-              <!-- the label colour fills the header bar; an uncoloured (or unlabelled) header is muted instead -->
+              <!-- by label: the label colour fills the header bar, an uncoloured (or unlabelled)
+                   header is muted. by recipe: just the recipe (or "Other Items") name. -->
               <v-expansion-panel-title
-                :color="getLabelColor(key)"
+                :color="groupByRecipe ? undefined : getLabelColor(key)"
                 class="body-1 section-title"
-                :class="getLabelColor(key) ? '' : 'text-medium-emphasis'"
+                :class="(groupByRecipe || !getLabelColor(key)) ? 'text-medium-emphasis' : ''"
               >
-                {{ key }}
+                {{ groupByRecipe ? recipeSectionTitle(key.toString()) : key }}
               </v-expansion-panel-title>
               <v-expansion-panel-text eager>
                 <VueDraggable
@@ -234,10 +249,10 @@
                   handle=".handle"
                   :delay="250"
                   :delay-on-touch-only="true"
-                  :disabled="isSearching"
+                  :disabled="isSearching || groupByRecipe"
                   @start="loadingCounter += 1"
                   @end="loadingCounter -= 1"
-                  @update:model-value="updateIndexUncheckedByLabel(key.toString(), $event)"
+                  @update:model-value="(value) => { if (!groupByRecipe) updateIndexUncheckedByLabel(key.toString(), value); }"
                 >
                   <TransitionGroup name="scroll-x-transition">
                     <template v-for="(item, index) in value" :key="item.id">
@@ -405,7 +420,8 @@ import ShoppingListItemEditor from "~/components/Domain/ShoppingList/ShoppingLis
 import { useShoppingListPage } from "~/composables/shopping-list-page/use-shopping-list-page";
 import { useLabelStore, useUnitStore, useFoodStore } from "~/composables/store";
 import { alert } from "~/composables/use-toast";
-import type { ShoppingListItemOut } from "~/lib/api/types/household";
+import { useUserApi } from "~/composables/api";
+import type { ShoppingListCostSummary, ShoppingListItemOut } from "~/lib/api/types/household";
 
 definePageMeta({
   middleware: ["auth"],
@@ -467,6 +483,8 @@ const {
   createListItemData,
   createListItem,
   itemsByLabel,
+  itemsByRecipe,
+  UNASSIGNED_RECIPE_KEY,
   getLabelColor,
   loadingCounter,
   updateIndexUncheckedByLabel,
@@ -497,6 +515,26 @@ const checkedPanel = ref<number | undefined>(undefined);
 watch(isSearching, (searching) => {
   checkedPanel.value = searching ? 0 : undefined;
 });
+
+// =====================================================
+// "Group by Recipe" (box-style) view
+
+const groupByRecipe = ref(false);
+
+function recipeSectionTitle(key: string): string {
+  if (key === UNASSIGNED_RECIPE_KEY) {
+    return i18n.t("shopping-list.other-items");
+  }
+  return recipeMap.value.get(key)?.name || i18n.t("shopping-list.other-items");
+}
+
+const api = useUserApi();
+const listCost = ref<ShoppingListCostSummary | null>(null);
+async function refreshListCost() {
+  const { data } = await api.shopping.lists.getCost(id);
+  listCost.value = data;
+}
+watch(() => shoppingList.value?.listItems, refreshListCost, { immediate: true, deep: false });
 </script>
 
 <style>

@@ -1,10 +1,33 @@
-/* tslint:disable */
-
-/**
-/* This file was automatically generated from pydantic models by running pydantic2ts.
-/* Do not modify it by hand - just update the pydantic models and then re-run the script
-*/
-
+export interface _Master_ {
+  AdminAboutInfo: AdminAboutInfo;
+  AllBackups: AllBackups;
+  AppInfo: AppInfo;
+  AppStartupInfo: AppStartupInfo;
+  AppStatistics: AppStatistics;
+  AppTheme: AppTheme;
+  BackupFile: BackupFile;
+  BackupOptions: BackupOptions;
+  CheckAppConfig: CheckAppConfig;
+  ChowdownURL: ChowdownURL;
+  CommentImport: CommentImport;
+  CreateBackup: CreateBackup;
+  DebugResponse: DebugResponse;
+  EmailReady: EmailReady;
+  EmailSuccess: EmailSuccess;
+  EmailTest: EmailTest;
+  GroupImport: GroupImport;
+  ImportBase: ImportBase;
+  ImportJob: ImportJob;
+  MaintenanceLogs: MaintenanceLogs;
+  MaintenanceStorageDetails: MaintenanceStorageDetails;
+  MaintenanceSummary: MaintenanceSummary;
+  MigrationFile: MigrationFile;
+  MigrationImport: MigrationImport;
+  Migrations: Migrations;
+  RecipeImport: RecipeImport;
+  SettingsImport: SettingsImport;
+  UserImport: UserImport;
+}
 export interface AdminAboutInfo {
   production: boolean;
   version: string;

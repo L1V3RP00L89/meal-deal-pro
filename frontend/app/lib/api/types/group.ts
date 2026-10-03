@@ -1,22 +1,34 @@
-/* tslint:disable */
-/* eslint-disable */
-/**
-/* This file was automatically generated from pydantic models by running pydantic2ts.
-/* Do not modify it by hand - just update the pydantic models and then re-run the script
-*/
+export type SupportedMigrations
+  = | "nextcloud"
+    | "chowdown"
+    | "copymethat"
+    | "paprika"
+    | "mealie_alpha"
+    | "tandoor"
+    | "plantoeat"
+    | "myrecipebox"
+    | "recipekeeper"
+    | "cookn";
 
-export type SupportedMigrations =
-  | "nextcloud"
-  | "chowdown"
-  | "copymethat"
-  | "paprika"
-  | "mealie_alpha"
-  | "tandoor"
-  | "plantoeat"
-  | "myrecipebox"
-  | "recipekeeper"
-  | "cookn";
-
+export interface _Master_ {
+  AIProviderCreate: AIProviderCreate;
+  AIProviderOut: AIProviderOut;
+  AIProviderSave: AIProviderSave;
+  AIProviderSettingsCreate: AIProviderSettingsCreate;
+  AIProviderSettingsOut: AIProviderSettingsOut;
+  AIProviderSettingsUpdate: AIProviderSettingsUpdate;
+  AIProviderSummary: AIProviderSummary;
+  AIProviderTestResult: AIProviderTestResult;
+  AIProviderUpdate: AIProviderUpdate;
+  CreateGroupPreferences: CreateGroupPreferences;
+  DataMigrationCreate: DataMigrationCreate;
+  GroupAdminUpdate: GroupAdminUpdate;
+  GroupDataExport: GroupDataExport;
+  GroupStorage: GroupStorage;
+  ReadGroupPreferences: ReadGroupPreferences;
+  SeederConfig: SeederConfig;
+  UpdateGroupPreferences: UpdateGroupPreferences;
+}
 export interface AIProviderCreate {
   name: string;
   baseUrl?: string | null;

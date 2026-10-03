@@ -1,15 +1,46 @@
 import re
+import shutil
 import subprocess
 from collections.abc import Iterable, Iterator
 from contextlib import contextmanager
 from importlib import import_module
 from pathlib import Path
+from tempfile import mkdtemp
 
 from jinja2 import Template
 from pydantic import BaseModel
-from pydantic2ts import generate_typescript_defs
-from pydantic2ts.cli.script import extract_pydantic_models
+from pydantic2ts.cli.script import V2, extract_pydantic_models, generate_json_schema_v1, generate_json_schema_v2
 from utils import log
+
+
+def generate_typescript_defs(module: str, output: str, exclude: tuple[str, ...] = ()) -> None:
+    """
+    Local stand-in for pydantic2ts.generate_typescript_defs.
+
+    The upstream version shells out via `os.system(f"json2ts -i {schema} -o {output} ...")`
+    with the output path interpolated unquoted, which breaks for any repo checked out to a
+    path containing spaces (e.g. this one, "Meal Deal Pro"). This reimplementation does the
+    same two steps - write the schema, run json2ts - but via subprocess.run with an argument
+    list, so paths with spaces are passed through safely.
+    """
+    models = extract_pydantic_models(import_module(module))
+    if exclude:
+        models = [m for m in models if m.__name__ not in exclude]
+
+    schema = generate_json_schema_v2(models) if V2 else generate_json_schema_v1(models)
+
+    schema_dir = mkdtemp()
+    schema_file_path = Path(schema_dir) / "schema.json"
+    schema_file_path.write_text(schema)
+
+    try:
+        subprocess.run(
+            ["json2ts", "-i", str(schema_file_path), "-o", output, "--bannerComment", ""],
+            check=True,
+        )
+    finally:
+        shutil.rmtree(schema_dir)
+
 
 # ============================================================
 

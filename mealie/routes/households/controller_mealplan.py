@@ -12,6 +12,7 @@ from mealie.routes._base.base_controllers import BaseCrudController
 from mealie.routes._base.mixins import HttpRepo
 from mealie.schema import mapper
 from mealie.schema.meal_plan import CreatePlanEntry, ReadPlanEntry, SavePlanEntry, UpdatePlanEntry
+from mealie.schema.meal_plan.meal_plan_cost import MealPlanCostSummary
 from mealie.schema.meal_plan.new_meal import CreateRandomEntry, PlanEntryPagination, PlanEntryType
 from mealie.schema.meal_plan.plan_rules import PlanRulesDay
 from mealie.schema.recipe.recipe import Recipe
@@ -22,7 +23,9 @@ from mealie.services.event_bus_service.event_types import (
     EventOperation,
     EventTypes,
 )
+from mealie.services.household_services.mealplan_cost_service import calculate_mealplan_cost
 from mealie.services.query_filter.builder import QueryFilterBuilder
+from mealie.services.recipe.recipe_service import RecipeService
 
 router = APIRouter(prefix="/households/mealplans", tags=["Households: Meal Plans"])
 
@@ -50,6 +53,10 @@ class GroupMealplanController(BaseCrudController):
             self.logger,
             self.registered_exceptions,
         )
+
+    @cached_property
+    def recipe_service(self) -> RecipeService:
+        return RecipeService(self.repos, self.user, self.household, translator=self.translator)
 
     def _get_random_recipes_from_mealplan(
         self, plan_date: date, entry_type: PlanEntryType, limit: int = 1
@@ -99,6 +106,16 @@ class GroupMealplanController(BaseCrudController):
             q.query_filter = QueryFilterBuilder.combine_filters(q.query_filter, date_filter)
 
         return self.repo.page_all(pagination=q)
+
+    @router.get("/cost", response_model=MealPlanCostSummary)
+    def get_cost(self, start_date: date, end_date: date):
+        """
+        Estimates the cost of the meal plan over a date range, from each planned recipe's
+        ingredient prices. Computed on the fly rather than stored, since food prices and the
+        plan both change independently of each other.
+        """
+        entries = self.get_all(PaginationQuery(per_page=-1), start_date=start_date, end_date=end_date).items
+        return calculate_mealplan_cost(entries, self.recipe_service, start_date, end_date)
 
     @router.post("", response_model=ReadPlanEntry, status_code=201)
     def create_one(self, data: CreatePlanEntry):

@@ -9,6 +9,7 @@ import type {
   RecipeIn,
   CreateRecipe,
   RecipeAsset,
+  RecipeCostSummary,
   CreateRecipeByUrlBulk,
   ParsedIngredient,
   UpdateImageResponse,
@@ -50,6 +51,7 @@ const routes = {
   recipesTimelineEvent: `${prefix}/recipes/timeline/events`,
 
   recipesRecipeSlug: (recipe_slug: string) => `${prefix}/recipes/${recipe_slug}`,
+  recipesRecipeSlugCost: (recipe_slug: string) => `${prefix}/recipes/${recipe_slug}/cost`,
   recipesRecipeSlugImage: (recipe_slug: string) => `${prefix}/recipes/${recipe_slug}/image`,
   recipesRecipeSlugAssets: (recipe_slug: string) => `${prefix}/recipes/${recipe_slug}/assets`,
   recipesRecipeSlugAssetsUrl: (recipe_slug: string) => `${prefix}/recipes/${recipe_slug}/assets/url`,
@@ -120,6 +122,10 @@ export class RecipeAPI extends BaseCRUDAPI<CreateRecipe, Recipe, RecipeIn> {
     return await this.requests.get<RecipeSuggestionResponse>(
       route(routes.recipesSuggestions, { ...q, foods, tools }),
     );
+  }
+
+  async getCost(recipeSlug: string) {
+    return await this.requests.get<RecipeCostSummary>(routes.recipesRecipeSlugCost(recipeSlug));
   }
 
   async createAsset(recipeSlug: string, payload: CreateAsset) {

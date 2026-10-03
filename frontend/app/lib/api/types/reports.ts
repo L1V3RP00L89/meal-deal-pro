@@ -1,13 +1,13 @@
-/* tslint:disable */
-
-/**
-/* This file was automatically generated from pydantic models by running pydantic2ts.
-/* Do not modify it by hand - just update the pydantic models and then re-run the script
-*/
-
 export type ReportCategory = "backup" | "restore" | "migration" | "bulk_import";
 export type ReportSummaryStatus = "in-progress" | "success" | "failure" | "partial";
 
+export interface _Master_ {
+  ReportCreate: ReportCreate;
+  ReportEntryCreate: ReportEntryCreate;
+  ReportEntryOut: ReportEntryOut;
+  ReportOut: ReportOut;
+  ReportSummary: ReportSummary;
+}
 export interface ReportCreate {
   timestamp?: string;
   category: ReportCategory;

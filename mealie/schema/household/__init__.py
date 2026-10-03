@@ -67,6 +67,7 @@ from .household_preferences import (
 )
 from .household_statistics import HouseholdStatistics
 from .invite_token import CreateInviteToken, EmailInitationResponse, EmailInvitation, ReadInviteToken, SaveInviteToken
+from .shopping_list_cost import ShoppingListCostSummary
 from .webhook import CreateWebhook, ReadWebhook, SaveWebhook, WebhookPagination, WebhookType
 
 __all__ = [
@@ -88,6 +89,7 @@ __all__ = [
     "GroupEventNotifierSave",
     "GroupEventNotifierUpdate",
     "GroupEventPagination",
+    "ShoppingListCostSummary",
     "HouseholdStatistics",
     "ShoppingListAddRecipeParams",
     "ShoppingListAddRecipeParamsBulk",

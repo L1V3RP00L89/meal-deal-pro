@@ -9,7 +9,13 @@
     />
     <MealPlanLayout :mealplans="mealplans">
       <template #default="{ plan, index, day }">
-        <MealPlanDay :day="day.date" :recipes="day.recipes" :actions="actions" inline-actions>
+        <MealPlanDay
+          :day="day.date"
+          :recipes="day.recipes"
+          :actions="actions"
+          :cost-pence="dailyCosts[format(day.date, 'yyyy-MM-dd')]"
+          inline-actions
+        >
           <VueDraggable
             v-model="mealplansByDate[plan.date.toString()]!"
             tag="div"
@@ -123,10 +129,13 @@ import type { MealsByDate, useMealplans } from "~/composables/use-group-mealplan
 import { getEntryTypeText, usePlanTypeOptions } from "~/composables/use-group-mealplan";
 import type { ReadPlanEntry } from "~/lib/api/types/meal-plan";
 
-const props = defineProps<{
+const props = withDefaults(defineProps<{
   mealplans: MealsByDate[];
   actions: ReturnType<typeof useMealplans>["actions"];
-}>();
+  dailyCosts?: Record<string, number>;
+}>(), {
+  dailyCosts: () => ({}),
+});
 
 const api = useUserApi();
 const planTypeOptions = usePlanTypeOptions();

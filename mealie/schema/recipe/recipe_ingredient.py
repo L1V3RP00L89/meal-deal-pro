@@ -85,6 +85,57 @@ class UnitFoodBase(MealieModel):
         return {x.key_name: x.value for x in v} if v else {}
 
 
+class CreateIngredientUnitAlias(MealieModel):
+    name: str
+
+
+class IngredientUnitAlias(CreateIngredientUnitAlias):
+    model_config = ConfigDict(from_attributes=True)
+
+
+class CreateIngredientUnit(UnitFoodBase):
+    fraction: bool = True
+    abbreviation: str = ""
+    plural_abbreviation: str | None = ""
+    use_abbreviation: bool = False
+
+    aliases: list[CreateIngredientUnitAlias] = []
+    standard_quantity: float | None = None
+    standard_unit: str | None = None
+
+    @model_validator(mode="after")
+    def validate_standardization_fields(self):
+        # If one is set, the other must be set.
+        # If quantity is <= 0, it's considered not set.
+        if not self.standard_unit:
+            self.standard_quantity = self.standard_unit = None
+        elif not ((self.standard_quantity or 0) > 0):
+            self.standard_quantity = self.standard_unit = None
+
+        return self
+
+
+class SaveIngredientUnit(CreateIngredientUnit):
+    group_id: UUID4
+
+
+class IngredientUnit(CreateIngredientUnit):
+    id: UUID4
+    aliases: list[IngredientUnitAlias] = []
+
+    created_at: datetime.datetime | None = None
+    updated_at: datetime.datetime | None = UpdatedAtField(None)
+
+    _searchable_properties: ClassVar[list[str]] = [
+        "name_normalized",
+        "plural_name_normalized",
+        "abbreviation_normalized",
+        "plural_abbreviation_normalized",
+    ]
+    _normalize_search: ClassVar[bool] = True
+    model_config = ConfigDict(from_attributes=True)
+
+
 class CreateIngredientFoodAlias(MealieModel):
     name: str
 
@@ -201,6 +252,14 @@ class CreateIngredientFood(UnitFoodBase):
     substitutions: list[CreateIngredientFoodSubstitution] = []
     households_with_ingredient_food: list[str] = []
 
+    # Pricing: price_pence is the cost, in integer pence, of price_unit_quantity price_unit of
+    # this food (e.g. 120 / 500 / "g" -> £1.20 per 500 g). A food with no price_pence is
+    # "unpriced" rather than free; when priced, a quantity and unit are both required so the
+    # price means something.
+    price_pence: int | None = Field(None, ge=0)
+    price_unit_quantity: float | None = Field(None, gt=0)
+    price_unit_id: UUID4 | None = None
+
     @field_validator("substitutions", mode="before")
     def remove_empty_substitutions(cls, v):
         return SubstitutionBase.prune(v)
@@ -209,6 +268,16 @@ class CreateIngredientFood(UnitFoodBase):
     def validate_no_self_substitution(self):
         if self.id and any(sub.substitute_food_id == self.id for sub in self.substitutions):
             raise ValueError("a food cannot be substituted with itself")
+
+        return self
+
+    @model_validator(mode="after")
+    def validate_price_fields(self):
+        if self.price_pence is None:
+            self.price_unit_quantity = None
+            self.price_unit_id = None
+        elif not self.price_unit_quantity or not self.price_unit_id:
+            raise ValueError("a priced food must include a price unit quantity and a price unit")
 
         return self
 
@@ -222,6 +291,7 @@ class IngredientFood(CreateIngredientFood):
     label: MultiPurposeLabelSummary | None = None
     aliases: list[IngredientFoodAlias] = []
     substitutions: list[IngredientFoodSubstitution] = []
+    price_unit: IngredientUnit | None = None
 
     created_at: datetime.datetime | None = None
     updated_at: datetime.datetime | None = UpdatedAtField(None)
@@ -239,6 +309,7 @@ class IngredientFood(CreateIngredientFood):
             selectinload(IngredientFoodModel.households_with_ingredient_food),
             joinedload(IngredientFoodModel.extras),
             joinedload(IngredientFoodModel.label),
+            joinedload(IngredientFoodModel.price_unit),
             selectinload(IngredientFoodModel.substitutions).joinedload(IngredientFoodSubstitutionModel.substitute_food),
         ]
 
@@ -255,57 +326,6 @@ class IngredientFood(CreateIngredientFood):
 
 class IngredientFoodPagination(PaginationBase):
     items: list[IngredientFood]
-
-
-class CreateIngredientUnitAlias(MealieModel):
-    name: str
-
-
-class IngredientUnitAlias(CreateIngredientUnitAlias):
-    model_config = ConfigDict(from_attributes=True)
-
-
-class CreateIngredientUnit(UnitFoodBase):
-    fraction: bool = True
-    abbreviation: str = ""
-    plural_abbreviation: str | None = ""
-    use_abbreviation: bool = False
-
-    aliases: list[CreateIngredientUnitAlias] = []
-    standard_quantity: float | None = None
-    standard_unit: str | None = None
-
-    @model_validator(mode="after")
-    def validate_standardization_fields(self):
-        # If one is set, the other must be set.
-        # If quantity is <= 0, it's considered not set.
-        if not self.standard_unit:
-            self.standard_quantity = self.standard_unit = None
-        elif not ((self.standard_quantity or 0) > 0):
-            self.standard_quantity = self.standard_unit = None
-
-        return self
-
-
-class SaveIngredientUnit(CreateIngredientUnit):
-    group_id: UUID4
-
-
-class IngredientUnit(CreateIngredientUnit):
-    id: UUID4
-    aliases: list[IngredientUnitAlias] = []
-
-    created_at: datetime.datetime | None = None
-    updated_at: datetime.datetime | None = UpdatedAtField(None)
-
-    _searchable_properties: ClassVar[list[str]] = [
-        "name_normalized",
-        "plural_name_normalized",
-        "abbreviation_normalized",
-        "plural_abbreviation_normalized",
-    ]
-    _normalize_search: ClassVar[bool] = True
-    model_config = ConfigDict(from_attributes=True)
 
 
 class RecipeIngredientBase(MealieModel):

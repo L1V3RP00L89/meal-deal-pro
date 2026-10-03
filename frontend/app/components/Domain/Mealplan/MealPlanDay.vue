@@ -12,7 +12,7 @@
     @update="actions.updateOne($event)"
   />
   <template v-if="inlineActions">
-    <MealPlanDayHeader :day="day" />
+    <MealPlanDayHeader :day="day" :cost-pence="costPence" />
     <slot />
     <!-- Day Column Actions -->
     <div class="d-flex justify-end">
@@ -23,7 +23,7 @@
     </div>
   </template>
   <template v-else>
-    <MealPlanDayHeader :day="day">
+    <MealPlanDayHeader :day="day" :cost-pence="costPence">
       <BaseButtonGroup
         v-bind="bindings"
         :buttons="[{
@@ -60,6 +60,7 @@ interface Props {
   day: Date;
   actions: ReturnType<typeof useMealplans>["actions"];
   inlineActions?: boolean;
+  costPence?: number | null;
 }
 
 const { open: shoppingListDialog, shoppingLists, addAllLoading, addAllToList } = useAddToShoppingListDialog();

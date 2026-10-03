@@ -273,6 +273,9 @@ class ShoppingListOut(ShoppingListUpdate):
             .joinedload(IngredientFoodModel.label),
             selectinload(ShoppingList.list_items)
             .joinedload(ShoppingListItem.food)
+            .joinedload(IngredientFoodModel.price_unit),
+            selectinload(ShoppingList.list_items)
+            .joinedload(ShoppingListItem.food)
             .selectinload(IngredientFoodModel.substitutions)
             .joinedload(IngredientFoodSubstitutionModel.substitute_food),
             selectinload(ShoppingList.list_items).joinedload(ShoppingListItem.label),

@@ -1,13 +1,47 @@
-/* tslint:disable */
-
-/**
-/* This file was automatically generated from pydantic models by running pydantic2ts.
-/* Do not modify it by hand - just update the pydantic models and then re-run the script
-*/
-
 export type WebhookType = "mealplan";
 export type AuthMethod = "Mealie" | "LDAP" | "OIDC";
 
+export interface _Master_ {
+  ChangePassword: ChangePassword;
+  CreateToken: CreateToken;
+  CreateUserRegistration: CreateUserRegistration;
+  CredentialsRequest: CredentialsRequest;
+  DeleteTokenResponse: DeleteTokenResponse;
+  ForgotPassword: ForgotPassword;
+  GroupBase: GroupBase;
+  GroupHouseholdSummary: GroupHouseholdSummary;
+  GroupInDB: GroupInDB;
+  GroupSummary: GroupSummary;
+  LongLiveTokenCreateResponse: LongLiveTokenCreateResponse;
+  LongLiveTokenIn: LongLiveTokenIn;
+  LongLiveTokenInDB: LongLiveTokenInDB;
+  LongLiveTokenOut: LongLiveTokenOut;
+  NativeOIDCTokenRequest: NativeOIDCTokenRequest;
+  OIDCNativeConfig: OIDCNativeConfig;
+  PasswordResetToken: PasswordResetToken;
+  PrivatePasswordResetToken: PrivatePasswordResetToken;
+  PrivateUser: PrivateUser;
+  ResetPassword: ResetPassword;
+  SavePasswordResetToken: SavePasswordResetToken;
+  Token: Token;
+  TokenData: TokenData;
+  UnlockResults: UnlockResults;
+  UpdateGroup: UpdateGroup;
+  UserBase: UserBase;
+  UserIn: UserIn;
+  UserOut: UserOut;
+  UserRatingCreate: UserRatingCreate;
+  UserRatingOut: UserRatingOut;
+  UserRatingSummary: UserRatingSummary;
+  UserRatingUpdate: UserRatingUpdate;
+  UserSummary: UserSummary;
+  ValidateResetToken: ValidateResetToken;
+  AIProviderSettingsOut: AIProviderSettingsOut;
+  CategoryBase: CategoryBase;
+  CreateWebhook: CreateWebhook;
+  ReadGroupPreferences: ReadGroupPreferences;
+  ReadWebhook: ReadWebhook;
+}
 export interface ChangePassword {
   currentPassword?: string;
   newPassword: string;

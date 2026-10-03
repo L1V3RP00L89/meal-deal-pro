@@ -2,6 +2,7 @@ import { BaseCRUDAPI } from "../base/base-clients";
 import type { ApiRequestInstance } from "~/lib/api/types/non-generated";
 import type {
   ShoppingListAddRecipeParamsBulk,
+  ShoppingListCostSummary,
   ShoppingListCreate,
   ShoppingListItemCreate,
   ShoppingListItemOut,
@@ -16,6 +17,7 @@ const prefix = "/api";
 const routes = {
   shoppingLists: `${prefix}/households/shopping/lists`,
   shoppingListsId: (id: string) => `${prefix}/households/shopping/lists/${id}`,
+  shoppingListsIdCost: (id: string) => `${prefix}/households/shopping/lists/${id}/cost`,
   shoppingListIdAddRecipe: (id: string) => `${prefix}/households/shopping/lists/${id}/recipe`,
   shoppingListIdRemoveRecipe: (id: string, recipeId: string) => `${prefix}/households/shopping/lists/${id}/recipe/${recipeId}/delete`,
   shoppingListIdUpdateLabelSettings: (id: string) => `${prefix}/households/shopping/lists/${id}/label-settings`,
@@ -39,6 +41,10 @@ export class ShoppingListsApi extends BaseCRUDAPI<ShoppingListCreate, ShoppingLi
 
   async updateLabelSettings(itemId: string, listSettings: ShoppingListMultiPurposeLabelUpdate[]) {
     return await this.requests.put(routes.shoppingListIdUpdateLabelSettings(itemId), listSettings);
+  }
+
+  async getCost(itemId: string) {
+    return await this.requests.get<ShoppingListCostSummary>(routes.shoppingListsIdCost(itemId));
   }
 }
 

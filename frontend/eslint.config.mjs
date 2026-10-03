@@ -25,4 +25,12 @@ export default withNuxt({
     "vue/no-v-html": "error",
     "vue/component-api-style": ["error", ["script-setup"]],
   },
+}, {
+  // Auto-generated from Pydantic schemas (task dev:generate) - never hand-edited. A field-less
+  // schema (e.g. a marker/base class) renders as `interface Foo {}`, which this rule flags, but
+  // there's no hand-written code here to fix - only the backend schema would need a field.
+  files: ["app/lib/api/types/**/*.ts"],
+  rules: {
+    "@typescript-eslint/no-empty-object-type": "off",
+  },
 });

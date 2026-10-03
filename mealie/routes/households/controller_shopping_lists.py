@@ -25,6 +25,7 @@ from mealie.schema.household.group_shopping_list import (
     ShoppingListSummary,
     ShoppingListUpdate,
 )
+from mealie.schema.household.shopping_list_cost import ShoppingListCostSummary
 from mealie.schema.response.pagination import PaginationQuery
 from mealie.schema.response.responses import SuccessResponse
 from mealie.services.event_bus_service.event_types import (
@@ -33,6 +34,7 @@ from mealie.services.event_bus_service.event_types import (
     EventShoppingListItemBulkData,
     EventTypes,
 )
+from mealie.services.household_services.shopping_list_cost_service import calculate_shopping_list_cost
 from mealie.services.household_services.shopping_lists import ShoppingListService
 
 item_router = APIRouter(prefix="/households/shopping/items", tags=["Households: Shopping List Items"])
@@ -200,6 +202,12 @@ class ShoppingListController(BaseCrudController):
     @router.get("/{item_id}", response_model=ShoppingListOut)
     def get_one(self, item_id: UUID4):
         return self.mixins.get_one(item_id)
+
+    @router.get("/{item_id}/cost", response_model=ShoppingListCostSummary)
+    def get_cost(self, item_id: UUID4):
+        """Estimates the cost of this list's unchecked items from their foods' prices."""
+        shopping_list = self.mixins.get_one(item_id)
+        return calculate_shopping_list_cost(shopping_list)
 
     @router.put("/{item_id}", response_model=ShoppingListOut)
     def update_one(self, item_id: UUID4, data: ShoppingListUpdate):

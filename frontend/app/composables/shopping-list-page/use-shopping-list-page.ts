@@ -30,6 +30,26 @@ export function useShoppingListPage(listId: string) {
   // Track items organized by label
   const itemsByLabel = ref<{ [key: string]: ShoppingListItemOut[] }>({});
 
+  // Items organized by recipe, for the "group by recipe" (box-style) view. Unlike itemsByLabel
+  // this is a plain computed, not a mutable ref kept in sync by updateListItemOrder - this view
+  // doesn't support drag-reordering, so there's no separate order to persist.
+  const UNASSIGNED_RECIPE_KEY = "__unassigned__";
+  const itemsByRecipe = computed<{ [key: string]: ShoppingListItemOut[] }>(() => {
+    const grouped: { [key: string]: ShoppingListItemOut[] } = {};
+    for (const item of listItems.unchecked) {
+      const refs = item.recipeReferences ?? [];
+      if (refs.length === 0) {
+        (grouped[UNASSIGNED_RECIPE_KEY] ??= []).push(item);
+        continue;
+      }
+      for (const ref of refs) {
+        const key = ref.recipeId || UNASSIGNED_RECIPE_KEY;
+        (grouped[key] ??= []).push(item);
+      }
+    }
+    return grouped;
+  });
+
   // Initialize search over every item on the list, checked and unchecked alike,
   // so a search can surface something that has already been checked off.
   const searchManager = useShoppingListSearch(
@@ -187,6 +207,8 @@ export function useShoppingListPage(listId: string) {
 
   return {
     itemsByLabel,
+    itemsByRecipe,
+    UNASSIGNED_RECIPE_KEY,
     isOffline,
 
     // Search

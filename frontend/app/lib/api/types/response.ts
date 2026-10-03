@@ -1,13 +1,18 @@
-/* tslint:disable */
-/* eslint-disable */
-/**
-/* This file was automatically generated from pydantic models by running pydantic2ts.
-/* Do not modify it by hand - just update the pydantic models and then re-run the script
-*/
-
 export type OrderByNullPosition = "first" | "last";
 export type OrderDirection = "asc" | "desc";
 
+export interface _Master_ {
+  ErrorResponse: ErrorResponse;
+  FileTokenResponse: FileTokenResponse;
+  PaginationQuery: PaginationQuery;
+  RecipeSearchQuery: RecipeSearchQuery;
+  RequestQuery: RequestQuery;
+  SSEDataEventBase: SSEDataEventBase;
+  SSEDataEventDone: SSEDataEventDone;
+  SSEDataEventMessage: SSEDataEventMessage;
+  SuccessResponse: SuccessResponse;
+  ValidationResponse: ValidationResponse;
+}
 export interface ErrorResponse {
   message: string;
   error?: boolean;

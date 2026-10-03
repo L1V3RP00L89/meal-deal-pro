@@ -172,6 +172,16 @@
         </v-icon>
       </template>
 
+      <template #[`item.pricePence`]="{ item }">
+        <span v-if="item.pricePence == null" class="text-disabled">{{ $t("data-pages.foods.unpriced") }}</span>
+        <span v-else>
+          £{{ (item.pricePence / 100).toFixed(2) }}
+          <template v-if="item.priceUnitQuantity && item.priceUnit">
+            / {{ item.priceUnitQuantity }} {{ item.priceUnit.abbreviation || item.priceUnit.name }}
+          </template>
+        </span>
+      </template>
+
       <template #[`item.substitutions`]="{ item }">
         {{ item.substitutions ? item.substitutions.length : 0 }}
       </template>
@@ -235,7 +245,7 @@ import type {
 import MultiPurposeLabel from "~/components/Domain/ShoppingList/MultiPurposeLabel.vue";
 import { useLocales } from "~/composables/use-locales";
 import { normalizeFilter } from "~/composables/use-utils";
-import { useFoodStore, useLabelStore } from "~/composables/store";
+import { useFoodStore, useLabelStore, useUnitStore } from "~/composables/store";
 import type { MultiPurposeLabelOut } from "~/lib/api/types/labels";
 import type { AutoFormItems } from "~/types/auto-forms";
 import type { TableHeaders, TableConfig } from "~/components/global/CrudTable.vue";
@@ -298,6 +308,12 @@ const tableHeaders: TableHeaders[] = [
     sortable: true,
   },
   {
+    text: i18n.t("data-pages.foods.price"),
+    value: "pricePence",
+    show: true,
+    sortable: true,
+  },
+  {
     text: i18n.t("data-pages.foods.substitutions"),
     value: "substitutions",
     show: true,
@@ -326,6 +342,7 @@ const foods = computed(() =>
 
 onMounted(() => {
   foodStore.actions.refresh();
+  unitStore.actions.refresh();
 });
 
 // ============================================================
@@ -333,6 +350,12 @@ onMounted(() => {
 const labelStore = useLabelStore();
 const { store: allLabels } = labelStore;
 const labelOptions = computed(() => allLabels.value.map(label => ({ text: label.name, value: label.id })) || []);
+
+// ============================================================
+// Units (for food pricing)
+const unitStore = useUnitStore();
+const { store: allUnits } = unitStore;
+const unitOptions = computed(() => allUnits.value.map(unit => ({ text: unit.name, value: unit.id })) || []);
 
 // ============================================================
 // Form items (shared)
@@ -365,6 +388,25 @@ const formItems = computed<AutoFormItems>(() => [
     varName: "onHand",
     type: fieldTypes.BOOLEAN,
     hint: i18n.t("data-pages.foods.on-hand-checkbox-label"),
+  },
+  {
+    label: i18n.t("data-pages.foods.price-pence"),
+    varName: "pricePence",
+    type: fieldTypes.NUMBER,
+    hint: i18n.t("data-pages.foods.price-pence-hint"),
+  },
+  {
+    label: i18n.t("data-pages.foods.price-unit-quantity"),
+    varName: "priceUnitQuantity",
+    type: fieldTypes.NUMBER,
+    hint: i18n.t("data-pages.foods.price-unit-quantity-hint"),
+  },
+  {
+    label: i18n.t("data-pages.foods.price-unit"),
+    varName: "priceUnitId",
+    type: fieldTypes.SELECT,
+    options: unitOptions.value,
+    selectReturnValue: "value",
   },
 ]);
 

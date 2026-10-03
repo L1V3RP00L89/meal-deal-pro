@@ -5,13 +5,17 @@ from .recipe import (
     CreateRecipeByUrlBulk,
     Recipe,
     RecipeCategory,
+    RecipeCategoryIn,
     RecipeCategoryPagination,
+    RecipeIn,
     RecipeLastMade,
     RecipePagination,
     RecipeSummary,
     RecipeTag,
+    RecipeTagIn,
     RecipeTagPagination,
     RecipeTool,
+    RecipeToolIn,
     RecipeToolPagination,
 )
 from .recipe_asset import RecipeAsset
@@ -46,6 +50,7 @@ from .recipe_comments import (
     RecipeCommentUpdate,
     UserBase,
 )
+from .recipe_cost import RecipeCostSummary, RecipeIngredientCost
 from .recipe_image_types import RecipeImageTypes
 from .recipe_ingredient import (
     CreateIngredientFood,
@@ -116,6 +121,8 @@ __all__ = [
     "TimelineEventType",
     "RecipeAsset",
     "RecipeSettings",
+    "RecipeCostSummary",
+    "RecipeIngredientCost",
     "RecipeShareToken",
     "RecipeShareTokenCreate",
     "RecipeShareTokenSave",
@@ -193,13 +200,17 @@ __all__ = [
     "CreateRecipeByUrlBulk",
     "Recipe",
     "RecipeCategory",
+    "RecipeCategoryIn",
     "RecipeCategoryPagination",
+    "RecipeIn",
     "RecipeLastMade",
     "RecipePagination",
     "RecipeSummary",
     "RecipeTag",
+    "RecipeTagIn",
     "RecipeTagPagination",
     "RecipeTool",
+    "RecipeToolIn",
     "RecipeToolPagination",
     "ScrapeRecipe",
     "ScrapeRecipeAI",

@@ -66,6 +66,13 @@
                 class="mb-4"
               />
             </div>
+            <div class="mx-6">
+              <RecipeCostCard
+                :recipe-slug="recipe.slug"
+                :scale="recipeScale"
+                class="mb-4"
+              />
+            </div>
           </v-container>
         </v-card-text>
       </v-card>
@@ -84,6 +91,7 @@ import { useLoggedInState } from "~/composables/use-logged-in-state";
 import RecipeRating from "~/components/Domain/Recipe/RecipeRating.vue";
 import RecipeLastMade from "~/components/Domain/Recipe/RecipeLastMade.vue";
 import RecipeTimeCard from "~/components/Domain/Recipe/RecipeTimeCard.vue";
+import RecipeCostCard from "~/components/Domain/Recipe/RecipeCostCard.vue";
 import RecipeYield from "~/components/Domain/Recipe/RecipeYield.vue";
 import RecipePageInfoCardImage from "~/components/Domain/Recipe/RecipePage/RecipePageParts/RecipePageInfoCardImage.vue";
 import type { Recipe } from "~/lib/api/types/recipe";

@@ -9,7 +9,7 @@ from mealie.services.email.email_senders import ABCEmailSender, UTF8AuthSMTP
 
 FAKE_ADDRESS = "my_secret_email@example.com"
 
-SUBJECTS = {"Mealie Forgot Password", "Invitation to join Mealie", "Mealie Test Email"}
+SUBJECTS = {"Meal Deal Pro Forgot Password", "Invitation to join Meal Deal Pro", "Meal Deal Pro Test Email"}
 
 NON_ASCII_USER = "jürgen@mealie.io"
 NON_ASCII_PASSWORD = "pa€ssword"

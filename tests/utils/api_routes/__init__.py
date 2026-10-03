@@ -95,6 +95,8 @@ households_invitations_email = "/api/households/invitations/email"
 """`/api/households/invitations/email`"""
 households_mealplans = "/api/households/mealplans"
 """`/api/households/mealplans`"""
+households_mealplans_cost = "/api/households/mealplans/cost"
+"""`/api/households/mealplans/cost`"""
 households_mealplans_random = "/api/households/mealplans/random"
 """`/api/households/mealplans/random`"""
 households_mealplans_rules = "/api/households/mealplans/rules"
@@ -412,6 +414,11 @@ def households_shopping_lists_item_id(item_id):
     return f"{prefix}/households/shopping/lists/{item_id}"
 
 
+def households_shopping_lists_item_id_cost(item_id):
+    """`/api/households/shopping/lists/{item_id}/cost`"""
+    return f"{prefix}/households/shopping/lists/{item_id}/cost"
+
+
 def households_shopping_lists_item_id_label_settings(item_id):
     """`/api/households/shopping/lists/{item_id}/label-settings`"""
     return f"{prefix}/households/shopping/lists/{item_id}/label-settings"
@@ -525,6 +532,11 @@ def recipes_slug_assets_url(slug):
 def recipes_slug_comments(slug):
     """`/api/recipes/{slug}/comments`"""
     return f"{prefix}/recipes/{slug}/comments"
+
+
+def recipes_slug_cost(slug):
+    """`/api/recipes/{slug}/cost`"""
+    return f"{prefix}/recipes/{slug}/cost"
 
 
 def recipes_slug_duplicate(slug):

@@ -274,6 +274,14 @@ class IngredientFoodModel(SqlAlchemyBase, BaseMixins):
     # Deprecated
     on_hand: Mapped[bool] = mapped_column(Boolean, default=False)
 
+    # Pricing: price_pence is the cost, in integer pence, of price_unit_quantity price_unit
+    # of this food (e.g. 120 / 500 / "g" -> £1.20 per 500 g). All three are nullable together;
+    # an unset price means the food is "unpriced" rather than free.
+    price_pence: FilterableColumn[int | None] = mapped_column(Integer)
+    price_unit_quantity: FilterableColumn[float | None] = mapped_column(Float)
+    price_unit_id: FilterableColumn[GUID | None] = mapped_column(GUID, ForeignKey("ingredient_units.id"), index=True)
+    price_unit: Mapped[IngredientUnitModel | None] = orm.relationship(IngredientUnitModel, uselist=False)
+
     def _set_substitutions(self, session: Session, group_id: GUID, substitutions: list[dict] | None) -> None:
         """
         Builds the substitution rows by hand, since auto_init creates any related row it

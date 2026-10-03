@@ -1,10 +1,3 @@
-/* tslint:disable */
-/* eslint-disable */
-/**
-/* This file was automatically generated from pydantic models by running pydantic2ts.
-/* Do not modify it by hand - just update the pydantic models and then re-run the script
-*/
-
 export type ExportTypes = "json";
 export type RegisteredParser = "nlp" | "brute" | "openai";
 export type OrderByNullPosition = "first" | "last";
@@ -12,6 +5,105 @@ export type OrderDirection = "asc" | "desc";
 export type TimelineEventType = "system" | "info" | "comment";
 export type TimelineEventImage = "has image" | "does not have image";
 
+export interface _Master_ {
+  AssignCategories: AssignCategories;
+  AssignSettings: AssignSettings;
+  AssignTags: AssignTags;
+  CategoryBase: CategoryBase;
+  CategoryIn: CategoryIn;
+  CategoryMerge: CategoryMerge;
+  CategoryOut: CategoryOut;
+  CategorySave: CategorySave;
+  CreateIngredientFood: CreateIngredientFood;
+  CreateIngredientFoodAlias: CreateIngredientFoodAlias;
+  CreateIngredientFoodSubstitution: CreateIngredientFoodSubstitution;
+  CreateIngredientUnit: CreateIngredientUnit;
+  CreateIngredientUnitAlias: CreateIngredientUnitAlias;
+  CreateRecipe: CreateRecipe;
+  CreateRecipeBulk: CreateRecipeBulk;
+  CreateRecipeByUrlBulk: CreateRecipeByUrlBulk;
+  CreateRecipeIngredientSubstitution: CreateRecipeIngredientSubstitution;
+  DeleteRecipes: DeleteRecipes;
+  ExportBase: ExportBase;
+  ExportRecipes: ExportRecipes;
+  IngredientConfidence: IngredientConfidence;
+  IngredientFood: IngredientFood;
+  IngredientFoodAlias: IngredientFoodAlias;
+  IngredientFoodSubstitution: IngredientFoodSubstitution;
+  IngredientFoodSummary: IngredientFoodSummary;
+  IngredientReferences: IngredientReferences;
+  IngredientRequest: IngredientRequest;
+  IngredientUnit: IngredientUnit;
+  IngredientUnitAlias: IngredientUnitAlias;
+  IngredientsRequest: IngredientsRequest;
+  MergeFood: MergeFood;
+  MergeUnit: MergeUnit;
+  NoteReference: NoteReference;
+  Nutrition: Nutrition;
+  ParsedIngredient: ParsedIngredient;
+  Recipe: Recipe;
+  RecipeAsset: RecipeAsset;
+  RecipeCategory: RecipeCategory;
+  RecipeCategoryIn: RecipeCategoryIn;
+  RecipeCategoryResponse: RecipeCategoryResponse;
+  RecipeCommentCreate: RecipeCommentCreate;
+  RecipeCommentOut: RecipeCommentOut;
+  RecipeCommentSave: RecipeCommentSave;
+  RecipeCommentUpdate: RecipeCommentUpdate;
+  RecipeCostSummary: RecipeCostSummary;
+  RecipeDuplicate: RecipeDuplicate;
+  RecipeIn: RecipeIn;
+  RecipeIngredient: RecipeIngredient;
+  RecipeIngredientBase: RecipeIngredientBase;
+  RecipeIngredientCost: RecipeIngredientCost;
+  RecipeIngredientSubstitution: RecipeIngredientSubstitution;
+  RecipeLastMade: RecipeLastMade;
+  RecipeNote: RecipeNote;
+  RecipeSettings: RecipeSettings;
+  RecipeShareToken: RecipeShareToken;
+  RecipeShareTokenCreate: RecipeShareTokenCreate;
+  RecipeShareTokenSave: RecipeShareTokenSave;
+  RecipeShareTokenSummary: RecipeShareTokenSummary;
+  RecipeSlug: RecipeSlug;
+  RecipeStep: RecipeStep;
+  RecipeSuggestionQuery: RecipeSuggestionQuery;
+  RecipeSuggestionResponse: RecipeSuggestionResponse;
+  RecipeSuggestionResponseItem: RecipeSuggestionResponseItem;
+  RecipeSuggestionSubstitutedFood: RecipeSuggestionSubstitutedFood;
+  RecipeSummary: RecipeSummary;
+  RecipeTag: RecipeTag;
+  RecipeTagIn: RecipeTagIn;
+  RecipeTagResponse: RecipeTagResponse;
+  RecipeTimelineEventCreate: RecipeTimelineEventCreate;
+  RecipeTimelineEventIn: RecipeTimelineEventIn;
+  RecipeTimelineEventOut: RecipeTimelineEventOut;
+  RecipeTimelineEventUpdate: RecipeTimelineEventUpdate;
+  RecipeTool: RecipeTool;
+  RecipeToolCreate: RecipeToolCreate;
+  RecipeToolIn: RecipeToolIn;
+  RecipeToolOut: RecipeToolOut;
+  RecipeToolResponse: RecipeToolResponse;
+  RecipeToolSave: RecipeToolSave;
+  SaveIngredientFood: SaveIngredientFood;
+  SaveIngredientUnit: SaveIngredientUnit;
+  ScrapeRecipe: ScrapeRecipe;
+  ScrapeRecipeAI: ScrapeRecipeAI;
+  ScrapeRecipeBase: ScrapeRecipeBase;
+  ScrapeRecipeData: ScrapeRecipeData;
+  ScrapeRecipeTest: ScrapeRecipeTest;
+  SlugResponse: SlugResponse;
+  SubstitutionBase: SubstitutionBase;
+  TagBase: TagBase;
+  TagIn: TagIn;
+  TagMerge: TagMerge;
+  TagOut: TagOut;
+  TagSave: TagSave;
+  UnitFoodBase: UnitFoodBase;
+  UpdateImageResponse: UpdateImageResponse;
+  UserBase: UserBase;
+  MultiPurposeLabelSummary: MultiPurposeLabelSummary;
+  RequestQuery: RequestQuery;
+}
 export interface AssignCategories {
   recipes: string[];
   categories: CategoryBase[];
@@ -74,6 +166,9 @@ export interface CreateIngredientFood {
   aliases?: CreateIngredientFoodAlias[];
   substitutions?: CreateIngredientFoodSubstitution[];
   householdsWithIngredientFood?: string[];
+  pricePence?: number | null;
+  priceUnitQuantity?: number | null;
+  priceUnitId?: string | null;
 }
 export interface CreateIngredientFoodAlias {
   name: string;
@@ -160,7 +255,11 @@ export interface IngredientFood {
   aliases?: IngredientFoodAlias[];
   substitutions?: IngredientFoodSubstitution[];
   householdsWithIngredientFood?: string[];
+  pricePence?: number | null;
+  priceUnitQuantity?: number | null;
+  priceUnitId?: string | null;
   label?: MultiPurposeLabelSummary | null;
+  priceUnit?: IngredientUnit | null;
   createdAt?: string | null;
   updatedAt?: string | null;
 }
@@ -183,13 +282,6 @@ export interface MultiPurposeLabelSummary {
   groupId: string;
   id: string;
 }
-export interface IngredientReferences {
-  referenceId?: string | null;
-}
-export interface IngredientRequest {
-  parser?: RegisteredParser;
-  ingredient: string;
-}
 export interface IngredientUnit {
   id: string;
   name: string;
@@ -210,6 +302,13 @@ export interface IngredientUnit {
 }
 export interface IngredientUnitAlias {
   name: string;
+}
+export interface IngredientReferences {
+  referenceId?: string | null;
+}
+export interface IngredientRequest {
+  parser?: RegisteredParser;
+  ingredient: string;
 }
 export interface IngredientsRequest {
   parser?: RegisteredParser;
@@ -399,6 +498,17 @@ export interface RecipeCommentUpdate {
   id: string;
   text: string;
 }
+export interface RecipeCostSummary {
+  totalCostPence?: number;
+  costPerServingPence?: number | null;
+  pricedIngredientCount?: number;
+  unpricedIngredientCount?: number;
+  ingredientCosts?: RecipeIngredientCost[];
+}
+export interface RecipeIngredientCost {
+  referenceId: string;
+  costPence?: number | null;
+}
 export interface RecipeDuplicate {
   name?: string | null;
 }
@@ -417,6 +527,9 @@ export interface RecipeIn {
   prepTime?: string | null;
   cookTime?: string | null;
   performTime?: string | null;
+  totalTimeSeconds?: number | null;
+  prepTimeSeconds?: number | null;
+  performTimeSeconds?: number | null;
   description?: string | null;
   recipeCategory?: RecipeCategoryIn[] | null;
   tags?: RecipeTagIn[] | null;
@@ -598,6 +711,9 @@ export interface SaveIngredientFood {
   aliases?: CreateIngredientFoodAlias[];
   substitutions?: CreateIngredientFoodSubstitution[];
   householdsWithIngredientFood?: string[];
+  pricePence?: number | null;
+  priceUnitQuantity?: number | null;
+  priceUnitId?: string | null;
   groupId: string;
 }
 export interface SaveIngredientUnit {

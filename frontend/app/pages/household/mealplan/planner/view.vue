@@ -9,7 +9,12 @@
     />
     <MealPlanLayout :mealplans="mealplans">
       <template #default="{ day }">
-        <MealPlanDay :day="day.date" :actions="actions" :recipes="day.recipes">
+        <MealPlanDay
+          :day="day.date"
+          :actions="actions"
+          :recipes="day.recipes"
+          :cost-pence="dailyCosts[format(day.date, 'yyyy-MM-dd')]"
+        >
           <SpinTransition>
             <v-card v-if="day.sections.length" variant="flat" class="pl-4 pr-2">
               <SpinTransition>
@@ -69,15 +74,19 @@
 </template>
 
 <script setup lang="ts">
+import { format } from "date-fns";
 import MealPlanNoteMenu from "~/components/Domain/Mealplan/MealPlanNoteMenu.vue";
 import RecipeCardMobile from "~/components/Domain/Recipe/RecipeCardMobile.vue";
 import type { MealsByDate } from "~/composables/use-group-mealplan";
 import type { ReadPlanEntry } from "~/lib/api/types/meal-plan";
 
-defineProps<{
+withDefaults(defineProps<{
   mealplans: MealsByDate[];
   actions: ReturnType<typeof useMealplans>["actions"];
-}>();
+  dailyCosts?: Record<string, number>;
+}>(), {
+  dailyCosts: () => ({}),
+});
 
 const dialog = reactive({
   open: false,

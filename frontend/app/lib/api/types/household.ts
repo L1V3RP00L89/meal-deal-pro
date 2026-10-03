@@ -1,13 +1,74 @@
-/* tslint:disable */
-
-/**
-/* This file was automatically generated from pydantic models by running pydantic2ts.
-/* Do not modify it by hand - just update the pydantic models and then re-run the script
-*/
-
 export type GroupRecipeActionType = "link" | "post";
 export type WebhookType = "mealplan";
 
+export interface _Master_ {
+  CreateGroupRecipeAction: CreateGroupRecipeAction;
+  CreateHouseholdPreferences: CreateHouseholdPreferences;
+  CreateInviteToken: CreateInviteToken;
+  CreateWebhook: CreateWebhook;
+  EmailInitationResponse: EmailInitationResponse;
+  EmailInvitation: EmailInvitation;
+  GroupEventNotifierCreate: GroupEventNotifierCreate;
+  GroupEventNotifierOptions: GroupEventNotifierOptions;
+  GroupEventNotifierOptionsOut: GroupEventNotifierOptionsOut;
+  GroupEventNotifierOptionsSave: GroupEventNotifierOptionsSave;
+  GroupEventNotifierOut: GroupEventNotifierOut;
+  GroupEventNotifierPrivate: GroupEventNotifierPrivate;
+  GroupEventNotifierSave: GroupEventNotifierSave;
+  GroupEventNotifierUpdate: GroupEventNotifierUpdate;
+  GroupRecipeActionOut: GroupRecipeActionOut;
+  GroupRecipeActionPayload: GroupRecipeActionPayload;
+  HouseholdCreate: HouseholdCreate;
+  HouseholdInDB: HouseholdInDB;
+  HouseholdRecipeBase: HouseholdRecipeBase;
+  HouseholdRecipeCreate: HouseholdRecipeCreate;
+  HouseholdRecipeOut: HouseholdRecipeOut;
+  HouseholdRecipeSummary: HouseholdRecipeSummary;
+  HouseholdRecipeUpdate: HouseholdRecipeUpdate;
+  HouseholdSave: HouseholdSave;
+  HouseholdStatistics: HouseholdStatistics;
+  HouseholdSummary: HouseholdSummary;
+  HouseholdUserSummary: HouseholdUserSummary;
+  ReadHouseholdPreferences: ReadHouseholdPreferences;
+  ReadInviteToken: ReadInviteToken;
+  ReadWebhook: ReadWebhook;
+  SaveGroupRecipeAction: SaveGroupRecipeAction;
+  SaveHouseholdPreferences: SaveHouseholdPreferences;
+  SaveInviteToken: SaveInviteToken;
+  SaveWebhook: SaveWebhook;
+  SetPermissions: SetPermissions;
+  ShoppingListAddRecipeParams: ShoppingListAddRecipeParams;
+  ShoppingListAddRecipeParamsBulk: ShoppingListAddRecipeParamsBulk;
+  ShoppingListCostSummary: ShoppingListCostSummary;
+  ShoppingListCreate: ShoppingListCreate;
+  ShoppingListItemBase: ShoppingListItemBase;
+  ShoppingListItemCreate: ShoppingListItemCreate;
+  ShoppingListItemOut: ShoppingListItemOut;
+  ShoppingListItemRecipeRefCreate: ShoppingListItemRecipeRefCreate;
+  ShoppingListItemRecipeRefOut: ShoppingListItemRecipeRefOut;
+  ShoppingListItemRecipeRefUpdate: ShoppingListItemRecipeRefUpdate;
+  ShoppingListItemUpdate: ShoppingListItemUpdate;
+  ShoppingListItemUpdateBulk: ShoppingListItemUpdateBulk;
+  ShoppingListItemsCollectionOut: ShoppingListItemsCollectionOut;
+  ShoppingListMultiPurposeLabelCreate: ShoppingListMultiPurposeLabelCreate;
+  ShoppingListMultiPurposeLabelOut: ShoppingListMultiPurposeLabelOut;
+  ShoppingListMultiPurposeLabelUpdate: ShoppingListMultiPurposeLabelUpdate;
+  ShoppingListOut: ShoppingListOut;
+  ShoppingListRecipeRefOut: ShoppingListRecipeRefOut;
+  ShoppingListRemoveRecipeParams: ShoppingListRemoveRecipeParams;
+  ShoppingListSave: ShoppingListSave;
+  ShoppingListSummary: ShoppingListSummary;
+  ShoppingListUpdate: ShoppingListUpdate;
+  UpdateHousehold: UpdateHousehold;
+  UpdateHouseholdAdmin: UpdateHouseholdAdmin;
+  UpdateHouseholdPreferences: UpdateHouseholdPreferences;
+  IngredientFood: IngredientFood;
+  IngredientUnit: IngredientUnit;
+  MultiPurposeLabelSummary: MultiPurposeLabelSummary;
+  RecipeIngredient: RecipeIngredient;
+  RecipeIngredientBase: RecipeIngredientBase;
+  RecipeSummary: RecipeSummary;
+}
 export interface CreateGroupRecipeAction {
   actionType: GroupRecipeActionType;
   title: string;
@@ -378,7 +439,11 @@ export interface IngredientFood {
   aliases?: IngredientFoodAlias[];
   substitutions?: IngredientFoodSubstitution[];
   householdsWithIngredientFood?: string[];
+  pricePence?: number | null;
+  priceUnitQuantity?: number | null;
+  priceUnitId?: string | null;
   label?: MultiPurposeLabelSummary | null;
+  priceUnit?: IngredientUnit | null;
   createdAt?: string | null;
   updatedAt?: string | null;
 }
@@ -413,6 +478,9 @@ export interface CreateIngredientFood {
   aliases?: CreateIngredientFoodAlias[];
   substitutions?: CreateIngredientFoodSubstitution[];
   householdsWithIngredientFood?: string[];
+  pricePence?: number | null;
+  priceUnitQuantity?: number | null;
+  priceUnitId?: string | null;
 }
 export interface CreateIngredientFoodAlias {
   name: string;
@@ -552,6 +620,11 @@ export interface ShoppingListAddRecipeParamsBulk {
   recipeIncrementQuantity?: number;
   recipeIngredients?: RecipeIngredient[] | null;
   recipeId: string;
+}
+export interface ShoppingListCostSummary {
+  totalCostPence?: number;
+  pricedItemCount?: number;
+  unpricedItemCount?: number;
 }
 export interface ShoppingListCreate {
   name?: string | null;

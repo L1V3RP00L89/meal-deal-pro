@@ -45,6 +45,7 @@ from mealie.schema.recipe.recipe import (
     RecipeSummary,
 )
 from mealie.schema.recipe.recipe_asset import RecipeAsset
+from mealie.schema.recipe.recipe_cost import RecipeCostSummary
 from mealie.schema.recipe.recipe_scraper import ScrapeRecipeAI, ScrapeRecipeTest
 from mealie.schema.recipe.recipe_suggestion import RecipeSuggestionQuery, RecipeSuggestionResponse
 from mealie.schema.recipe.request_helpers import (
@@ -71,6 +72,7 @@ from mealie.services.event_bus_service.event_types import (
 from mealie.services.openai import OpenAINotEnabledException
 from mealie.services.recipe.ai_recipe_service import AIProviderNotEnabledError, AIRecipeService
 from mealie.services.recipe.import_workflow.exceptions import NoRecipeDataError
+from mealie.services.recipe.recipe_cost_service import calculate_recipe_cost
 from mealie.services.recipe.recipe_data_service import (
     InvalidDomainError,
     NotAnImageError,
@@ -591,6 +593,23 @@ class RecipeController(BaseRecipeController):
             return None
 
         return recipe
+
+    @router.get("/{slug}/cost", response_model=RecipeCostSummary)
+    def get_cost(self, slug: str = Path(..., description="A recipe's slug or id")):
+        """
+        Estimates a recipe's total cost and cost per serving from its ingredients' food prices.
+
+        Computed on the fly rather than stored, since food prices can change independently of
+        the recipe. An ingredient whose food has no price, or whose unit can't be converted into
+        the food's price unit, is excluded from the total rather than counted as free.
+        """
+        try:
+            recipe = self.service.get_one(slug)
+        except Exception as e:
+            self.handle_exceptions(e)
+            return None
+
+        return calculate_recipe_cost(recipe)
 
     @router.post("", status_code=201, response_model=str)
     def create_one(self, data: CreateRecipe) -> str | None:

@@ -1,10 +1,3 @@
-/* tslint:disable */
-
-/**
-/* This file was automatically generated from pydantic models by running pydantic2ts.
-/* Do not modify it by hand - just update the pydantic models and then re-run the script
-*/
-
 export type PlanEntryType = "breakfast" | "lunch" | "dinner" | "side" | "snack" | "drink" | "dessert";
 export type PlanRulesDay = "monday" | "tuesday" | "wednesday" | "thursday" | "friday" | "saturday" | "sunday" | "unset";
 export type PlanRulesType = "breakfast" | "lunch" | "dinner" | "side" | "snack" | "drink" | "dessert" | "unset";
@@ -12,6 +5,24 @@ export type LogicalOperator = "AND" | "OR";
 export type RelationalKeyword = "IS" | "IS NOT" | "IN" | "NOT IN" | "CONTAINS ALL" | "LIKE" | "NOT LIKE";
 export type RelationalOperator = "=" | "<>" | ">" | "<" | ">=" | "<=";
 
+export interface _Master_ {
+  CreatePlanEntry: CreatePlanEntry;
+  CreateRandomEntry: CreateRandomEntry;
+  DailyMealPlanCost: DailyMealPlanCost;
+  ListItem: ListItem;
+  MealPlanCostSummary: MealPlanCostSummary;
+  MealPlanEntryCost: MealPlanEntryCost;
+  PlanRulesCreate: PlanRulesCreate;
+  PlanRulesOut: PlanRulesOut;
+  PlanRulesSave: PlanRulesSave;
+  ReadPlanEntry: ReadPlanEntry;
+  SavePlanEntry: SavePlanEntry;
+  ShoppingListIn: ShoppingListIn;
+  ShoppingListOut: ShoppingListOut;
+  UpdatePlanEntry: UpdatePlanEntry;
+  RecipeSummary: RecipeSummary;
+  QueryFilterJSON: QueryFilterJSON;
+}
 export interface CreatePlanEntry {
   date: string;
   entryType?: PlanEntryType;
@@ -23,11 +34,29 @@ export interface CreateRandomEntry {
   date: string;
   entryType?: PlanEntryType;
 }
+export interface DailyMealPlanCost {
+  date: string;
+  totalCostPence?: number;
+  entries?: MealPlanEntryCost[];
+}
+export interface MealPlanEntryCost {
+  entryId: number;
+  recipeId?: string | null;
+  costPence?: number | null;
+}
 export interface ListItem {
   title?: string | null;
   text?: string;
   quantity?: number;
   checked?: boolean;
+}
+export interface MealPlanCostSummary {
+  startDate: string;
+  endDate: string;
+  totalCostPence?: number;
+  pricedEntryCount?: number;
+  unpricedEntryCount?: number;
+  dailyCosts?: DailyMealPlanCost[];
 }
 export interface PlanRulesCreate {
   day?: PlanRulesDay;
