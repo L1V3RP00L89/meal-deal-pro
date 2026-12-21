@@ -1,4 +1,5 @@
 from collections.abc import Generator
+from uuid import uuid4
 
 import pytest
 from fastapi.testclient import TestClient
@@ -115,3 +116,50 @@ def test_food_extras(
     assert key_str_2 in extras
     assert extras[key_str_1] == val_str_1
     assert extras[key_str_2] == val_str_2
+
+
+def test_food_nutrition_fields_round_trip(api_client: TestClient, food: dict, unique_user: TestUser):
+    nutrition = {
+        "caloriesPer100g": 364,
+        "proteinGPer100g": 10.3,
+        "saltMgPer100g": 10,
+        "gramsPerCup": 125,
+    }
+    response = api_client.put(
+        api_routes.foods_item_id(food["id"]),
+        json={"id": food["id"], "name": food["name"], **nutrition},
+        headers=unique_user.token,
+    )
+    assert response.status_code == 200
+
+    as_json = api_client.get(api_routes.foods_item_id(food["id"]), headers=unique_user.token).json()
+    for key, value in nutrition.items():
+        assert as_json[key] == value
+    assert as_json["fatGPer100g"] is None  # unset means no data, not zero
+
+
+def test_recipe_nutrition_endpoint(api_client: TestClient, food: dict, unique_user: TestUser):
+    api_client.put(
+        api_routes.foods_item_id(food["id"]),
+        json={"id": food["id"], "name": food["name"], "caloriesPer100g": 200, "gramsPerPiece": 50},
+        headers=unique_user.token,
+    )
+
+    name = random_string(10)
+    response = api_client.post(api_routes.recipes, json={"name": name}, headers=unique_user.token)
+    slug = response.json()
+    recipe = api_client.get(api_routes.recipes_slug(slug), headers=unique_user.token).json()
+    recipe["recipeServings"] = 2
+    recipe["recipeIngredient"] = [{"quantity": 2, "food": food, "referenceId": str(uuid4())}]
+    response = api_client.put(api_routes.recipes_slug(slug), json=recipe, headers=unique_user.token)
+    assert response.status_code == 200
+
+    response = api_client.get(api_routes.recipes_slug_nutrition(slug), headers=unique_user.token)
+    assert response.status_code == 200
+    summary = response.json()
+
+    # 2 pieces * 50 g = 100 g of a 200 kcal/100 g food, over 2 servings
+    assert summary["total"]["calories"] == 200
+    assert summary["perServing"]["calories"] == 100
+    assert summary["countedIngredientCount"] == 1
+    assert summary["missingIngredientCount"] == 0

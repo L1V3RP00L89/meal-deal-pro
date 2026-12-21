@@ -85,6 +85,12 @@ from .recipe_ingredient import (
 )
 from .recipe_notes import RecipeNote
 from .recipe_nutrition import Nutrition
+from .recipe_nutrition_summary import (
+    NutritionValues,
+    RecipeIngredientNutrition,
+    RecipeMissingNutritionIngredient,
+    RecipeNutritionSummary,
+)
 from .recipe_scraper import ScrapeRecipe, ScrapeRecipeAI, ScrapeRecipeBase, ScrapeRecipeData, ScrapeRecipeTest
 from .recipe_settings import RecipeSettings
 from .recipe_share_token import RecipeShareToken, RecipeShareTokenCreate, RecipeShareTokenSave, RecipeShareTokenSummary
@@ -123,6 +129,10 @@ __all__ = [
     "RecipeSettings",
     "RecipeCostSummary",
     "RecipeIngredientCost",
+    "NutritionValues",
+    "RecipeIngredientNutrition",
+    "RecipeMissingNutritionIngredient",
+    "RecipeNutritionSummary",
     "RecipeShareToken",
     "RecipeShareTokenCreate",
     "RecipeShareTokenSave",

@@ -40,6 +40,7 @@ export interface _Master_ {
   MergeUnit: MergeUnit;
   NoteReference: NoteReference;
   Nutrition: Nutrition;
+  NutritionValues: NutritionValues;
   ParsedIngredient: ParsedIngredient;
   Recipe: Recipe;
   RecipeAsset: RecipeAsset;
@@ -56,9 +57,12 @@ export interface _Master_ {
   RecipeIngredient: RecipeIngredient;
   RecipeIngredientBase: RecipeIngredientBase;
   RecipeIngredientCost: RecipeIngredientCost;
+  RecipeIngredientNutrition: RecipeIngredientNutrition;
   RecipeIngredientSubstitution: RecipeIngredientSubstitution;
   RecipeLastMade: RecipeLastMade;
+  RecipeMissingNutritionIngredient: RecipeMissingNutritionIngredient;
   RecipeNote: RecipeNote;
+  RecipeNutritionSummary: RecipeNutritionSummary;
   RecipeSettings: RecipeSettings;
   RecipeShareToken: RecipeShareToken;
   RecipeShareTokenCreate: RecipeShareTokenCreate;
@@ -356,6 +360,16 @@ export interface Nutrition {
   transFatContent?: string | null;
   unsaturatedFatContent?: string | null;
 }
+export interface NutritionValues {
+  calories?: number;
+  proteinG?: number;
+  carbsG?: number;
+  fatG?: number;
+  fiberG?: number;
+  sugarG?: number;
+  saltMg?: number;
+  sodiumMg?: number;
+}
 export interface ParsedIngredient {
   input?: string | null;
   confidence?: IngredientConfidence;
@@ -593,8 +607,28 @@ export interface RecipeIngredientBase {
   note?: string | null;
   display?: string;
 }
+export interface RecipeIngredientNutrition {
+  referenceId: string;
+  grams?: number | null;
+  nutrition?: NutritionValues | null;
+}
 export interface RecipeLastMade {
   timestamp: string;
+}
+export interface RecipeMissingNutritionIngredient {
+  referenceId: string;
+  name: string;
+  foodId?: string | null;
+  reason: string;
+}
+export interface RecipeNutritionSummary {
+  total?: NutritionValues;
+  perServing?: NutritionValues | null;
+  servings?: number;
+  countedIngredientCount?: number;
+  missingIngredientCount?: number;
+  missingIngredients?: RecipeMissingNutritionIngredient[];
+  ingredientNutrition?: RecipeIngredientNutrition[];
 }
 export interface RecipeShareToken {
   recipeId: string;

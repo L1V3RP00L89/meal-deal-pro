@@ -46,6 +46,7 @@ from mealie.schema.recipe.recipe import (
 )
 from mealie.schema.recipe.recipe_asset import RecipeAsset
 from mealie.schema.recipe.recipe_cost import RecipeCostSummary
+from mealie.schema.recipe.recipe_nutrition_summary import RecipeNutritionSummary
 from mealie.schema.recipe.recipe_scraper import ScrapeRecipeAI, ScrapeRecipeTest
 from mealie.schema.recipe.recipe_suggestion import RecipeSuggestionQuery, RecipeSuggestionResponse
 from mealie.schema.recipe.request_helpers import (
@@ -78,6 +79,7 @@ from mealie.services.recipe.recipe_data_service import (
     NotAnImageError,
     RecipeDataService,
 )
+from mealie.services.recipe.recipe_nutrition_service import calculate_recipe_nutrition
 from mealie.services.scraper.recipe_bulk_scraper import RecipeBulkScraperService
 from mealie.services.scraper.scraped_extras import ScraperContext
 from mealie.services.scraper.scraper import create_from_html
@@ -610,6 +612,24 @@ class RecipeController(BaseRecipeController):
             return None
 
         return calculate_recipe_cost(recipe)
+
+    @router.get("/{slug}/nutrition", response_model=RecipeNutritionSummary)
+    def get_nutrition(self, slug: str = Path(..., description="A recipe's slug or id")):
+        """
+        Estimates a recipe's total and per-serving nutrition from its ingredients' food nutrition.
+
+        Computed on the fly rather than stored, since food nutrition can change independently of
+        the recipe. An ingredient whose food has no nutrition, or whose quantity can't be converted
+        to grams, is listed in `missing_ingredients` and excluded from the totals rather than
+        counted as zero.
+        """
+        try:
+            recipe = self.service.get_one(slug)
+        except Exception as e:
+            self.handle_exceptions(e)
+            return None
+
+        return calculate_recipe_nutrition(recipe)
 
     @router.post("", status_code=201, response_model=str)
     def create_one(self, data: CreateRecipe) -> str | None:

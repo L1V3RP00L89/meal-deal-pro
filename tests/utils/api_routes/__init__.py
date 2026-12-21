@@ -559,6 +559,11 @@ def recipes_slug_last_made(slug):
     return f"{prefix}/recipes/{slug}/last-made"
 
 
+def recipes_slug_nutrition(slug):
+    """`/api/recipes/{slug}/nutrition`"""
+    return f"{prefix}/recipes/{slug}/nutrition"
+
+
 def recipes_timeline_events_item_id(item_id):
     """`/api/recipes/timeline/events/{item_id}`"""
     return f"{prefix}/recipes/timeline/events/{item_id}"
