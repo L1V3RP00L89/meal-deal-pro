@@ -295,6 +295,12 @@ const topLinks = computed<SideBarLink[]>(() => [
         title: i18n.t("data-pages.food-prices.title"),
         restricted: true,
       },
+      {
+        icon: $globals.icons.nutrition,
+        to: "/group/data/food-nutrition",
+        title: i18n.t("data-pages.food-nutrition.title"),
+        restricted: true,
+      },
     ],
   },
 ]);
