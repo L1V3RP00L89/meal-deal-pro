@@ -45,6 +45,18 @@
           hide-details
         />
         <v-spacer />
+        <v-btn
+          v-if="aiEnabled"
+          variant="outlined"
+          color="primary"
+          :loading="aiRunning"
+          :disabled="aiRunning"
+          @click="fillWithClaude"
+        >
+          {{ aiRunning
+            ? $t("data-pages.ai-fill.working", { done: aiProgress.done, total: aiProgress.total })
+            : $t("data-pages.ai-fill.button") }}
+        </v-btn>
         <v-btn variant="outlined" @click="importDialog = true">
           {{ $t("data-pages.food-prices.import") }}
         </v-btn>
@@ -126,7 +138,8 @@
 import { useFoodStore, useUnitStore } from "~/composables/store";
 import { useUserApi } from "~/composables/api";
 import { alert } from "~/composables/use-toast";
-import type { IngredientFood } from "~/lib/api/types/recipe";
+import { useFoodAIFill } from "~/composables/use-food-ai-fill";
+import type { FoodPriceSuggestion, IngredientFood } from "~/lib/api/types/recipe";
 
 interface PriceDraft {
   price: string | number | null;
@@ -219,6 +232,42 @@ const pricedCount = computed(() => rows.value.filter(row => !isBlank(row.origina
 // is saved until "Save changes", so suggestions (e.g. scraped from a supermarket) can be reviewed.
 const importDialog = ref(false);
 const importText = ref("");
+
+// ============================================================
+// Fill with Claude: asks Claude (searching Aldi UK) for the unpriced foods, then drops the answer
+// into the import dialog as CSV (notes as "#" comment lines) so it is reviewed before anything is
+// applied, and applied rows still need "Save changes".
+const { aiEnabled, running: aiRunning, progress: aiProgress, fill } = useFoodAIFill();
+
+async function fillWithClaude() {
+  const targets = visibleRows.value.filter(row => isBlank(row.draft.price));
+  if (!targets.length) {
+    alert.info(i18n.t("data-pages.ai-fill.nothing-to-fill"));
+    return;
+  }
+  const result = await fill<FoodPriceSuggestion>(targets.map(row => row.food.id), ids => api.foods.aiFillPrices(ids));
+
+  const lines: string[] = [];
+  for (const item of result.suggestions) {
+    const note = [item.product, item.note].filter(Boolean).join(" - ");
+    if (item.foodName.includes(",")) {
+      lines.push(`# skipped (comma in food name): ${item.foodName}`);
+      continue;
+    }
+    lines.push(`${item.foodName}, ${Number(item.pricePounds).toFixed(2)}, ${item.quantity}, ${item.unit}`);
+    if (note) lines.push(`# ${item.foodName}: ${note}`);
+  }
+  for (const name of result.notFound) {
+    lines.push(`# no Aldi match: ${name}`);
+  }
+  if (result.skipped) {
+    lines.push(`# ${result.skipped} more food(s) not checked - run again`);
+  }
+  if (lines.length) {
+    importText.value = lines.join("\n");
+    importDialog.value = true;
+  }
+}
 
 function normalise(value: string | null | undefined): string {
   return (value || "").trim().toLowerCase();

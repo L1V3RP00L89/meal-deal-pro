@@ -440,3 +440,69 @@ async def test_get_response_anthropic_uses_forced_tool_use(settings_stub, monkey
     assert captured["tool_choice"] == {"type": "tool", "name": "respond"}
     assert captured["system"] == "system prompt"
     assert captured["tools"][0]["input_schema"] == _SampleSchema.model_json_schema()
+
+
+def _anthropic_message(stop_reason: str, blocks: list):
+    return SimpleNamespace(stop_reason=stop_reason, content=blocks)
+
+
+class _Block(SimpleNamespace):
+    def model_dump(self, **_):
+        return {"type": self.type}
+
+
+def _web_search_service(monkeypatch, replies: list) -> tuple[OpenAIService, list[dict]]:
+    import anthropic
+
+    calls: list[dict] = []
+
+    class _FakeMessages:
+        async def create(self, **kwargs):
+            calls.append(kwargs)
+            return replies[len(calls) - 1]
+
+    class _FakeAnthropic:
+        def __init__(self, **_):
+            self.messages = _FakeMessages()
+
+    monkeypatch.setattr(anthropic, "AsyncAnthropic", _FakeAnthropic)
+    svc = OpenAIService(_make_mock_repos())
+    svc.default_provider = _make_test_provider().model_copy(update={"provider_type": "anthropic", "base_url": None})
+    return svc, calls
+
+
+@pytest.mark.asyncio
+async def test_web_search_returns_tool_answer(settings_stub, monkeypatch):
+    reply = _anthropic_message("tool_use", [_Block(type="tool_use", name="respond", input={"answer": "hi"})])
+    svc, calls = _web_search_service(monkeypatch, [reply])
+
+    result = await svc.get_response_with_web_search(
+        "sys", "msg", response_schema=_SampleSchema, allowed_domains=["aldi.co.uk"], max_searches=4
+    )
+
+    assert result is not None and result.answer == "hi"
+    search_tool = calls[0]["tools"][0]
+    assert search_tool["allowed_domains"] == ["aldi.co.uk"] and search_tool["max_uses"] == 4
+
+
+@pytest.mark.asyncio
+async def test_web_search_forces_respond_when_model_ends_turn_without_it(settings_stub, monkeypatch):
+    replies = [
+        _anthropic_message("end_turn", [_Block(type="text")]),
+        _anthropic_message("tool_use", [_Block(type="tool_use", name="respond", input={"answer": "late"})]),
+    ]
+    svc, calls = _web_search_service(monkeypatch, replies)
+
+    result = await svc.get_response_with_web_search("sys", "msg", response_schema=_SampleSchema)
+
+    assert result is not None and result.answer == "late"
+    assert calls[1]["tool_choice"] == {"type": "tool", "name": "respond"}
+
+
+@pytest.mark.asyncio
+async def test_web_search_rejects_non_anthropic_provider(settings_stub):
+    svc = OpenAIService(_make_mock_repos())
+    svc.default_provider = _make_test_provider()
+
+    with pytest.raises(openai_module.OpenAINotEnabledException):
+        await svc.get_response_with_web_search("sys", "msg", response_schema=_SampleSchema)

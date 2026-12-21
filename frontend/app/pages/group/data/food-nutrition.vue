@@ -45,6 +45,18 @@
           hide-details
         />
         <v-spacer />
+        <v-btn
+          v-if="aiEnabled"
+          variant="outlined"
+          color="primary"
+          :loading="aiRunning"
+          :disabled="aiRunning"
+          @click="fillWithClaude"
+        >
+          {{ aiRunning
+            ? $t("data-pages.ai-fill.working", { done: aiProgress.done, total: aiProgress.total })
+            : $t("data-pages.ai-fill.button") }}
+        </v-btn>
         <v-btn variant="outlined" @click="importDialog = true">
           {{ $t("data-pages.food-nutrition.import") }}
         </v-btn>
@@ -98,7 +110,8 @@
 import { useFoodStore } from "~/composables/store";
 import { useUserApi } from "~/composables/api";
 import { alert } from "~/composables/use-toast";
-import type { IngredientFood } from "~/lib/api/types/recipe";
+import { useFoodAIFill } from "~/composables/use-food-ai-fill";
+import type { FoodNutritionSuggestion, IngredientFood } from "~/lib/api/types/recipe";
 
 // Order here is the column order in the table and in the import format.
 const FIELDS = [
@@ -198,6 +211,60 @@ const completeCount = computed(() => rows.value.filter(hasNutrition).length);
 // skipped, leaving the existing value alone.
 const importDialog = ref(false);
 const importText = ref("");
+
+// ============================================================
+// Fill with Claude: asks Claude for per-100g nutrition of the foods missing it, then drops the
+// answer into the import dialog as CSV (sources/notes as "#" comment lines) for review before it
+// is applied; applied rows still need "Save changes".
+const { aiEnabled, running: aiRunning, progress: aiProgress, fill } = useFoodAIFill();
+
+function cell(value: number | null | undefined): string {
+  return value === null || value === undefined ? "" : String(value);
+}
+
+async function fillWithClaude() {
+  const targets = visibleRows.value.filter(row => !hasNutrition(row));
+  if (!targets.length) {
+    alert.info(i18n.t("data-pages.ai-fill.nothing-to-fill"));
+    return;
+  }
+  const result = await fill<FoodNutritionSuggestion>(
+    targets.map(row => row.food.id),
+    ids => api.foods.aiFillNutrition(ids),
+  );
+
+  const lines: string[] = [];
+  for (const item of result.suggestions) {
+    if (item.foodName.includes(",")) {
+      lines.push(`# skipped (comma in food name): ${item.foodName}`);
+      continue;
+    }
+    const salt = item.saltG === null || item.saltG === undefined ? "" : `${item.saltG}g`;
+    lines.push([
+      item.foodName,
+      cell(item.caloriesKcal),
+      cell(item.proteinG),
+      cell(item.carbsG),
+      cell(item.fatG),
+      cell(item.fiberG),
+      cell(item.sugarG),
+      salt,
+      cell(item.gramsPerCup),
+      cell(item.gramsPerPiece),
+    ].join(", "));
+    lines.push(`# ${item.foodName}: source ${item.source}${item.note ? ` - ${item.note}` : ""}`);
+  }
+  for (const name of result.notFound) {
+    lines.push(`# no trustworthy values found: ${name}`);
+  }
+  if (result.skipped) {
+    lines.push(`# ${result.skipped} more food(s) not checked - run again`);
+  }
+  if (lines.length) {
+    importText.value = lines.join("\n");
+    importDialog.value = true;
+  }
+}
 
 function normalise(value: string | null | undefined): string {
   return (value || "").trim().toLowerCase();

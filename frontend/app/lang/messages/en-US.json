@@ -927,6 +927,11 @@
     "read-the-docs": "Read the docs"
   },
   "data-pages": {
+    "ai-fill": {
+      "button": "Fill with Claude",
+      "working": "Asking Claude... {done}/{total}",
+      "nothing-to-fill": "Nothing to fill in. Clear the search or turn off the filter."
+    },
     "food-prices": {
       "title": "Food Prices",
       "description": "Set a price for each food in one place. Prices drive recipe, meal plan and shopping list cost estimates.",

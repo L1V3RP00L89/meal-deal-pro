@@ -26,6 +26,11 @@ export interface _Master_ {
   DeleteRecipes: DeleteRecipes;
   ExportBase: ExportBase;
   ExportRecipes: ExportRecipes;
+  FoodAIFillRequest: FoodAIFillRequest;
+  FoodNutritionFillResult: FoodNutritionFillResult;
+  FoodNutritionSuggestion: FoodNutritionSuggestion;
+  FoodPriceFillResult: FoodPriceFillResult;
+  FoodPriceSuggestion: FoodPriceSuggestion;
   IngredientConfidence: IngredientConfidence;
   IngredientFood: IngredientFood;
   IngredientFoodAlias: IngredientFoodAlias;
@@ -247,6 +252,53 @@ export interface ExportBase {
 export interface ExportRecipes {
   recipes: string[];
   exportType?: ExportTypes;
+}
+export interface FoodAIFillRequest {
+  foodIds:
+    | [string]
+    | [string, string]
+    | [string, string, string]
+    | [string, string, string, string]
+    | [string, string, string, string, string]
+    | [string, string, string, string, string, string]
+    | [string, string, string, string, string, string, string]
+    | [string, string, string, string, string, string, string, string]
+    | [string, string, string, string, string, string, string, string, string]
+    | [string, string, string, string, string, string, string, string, string, string]
+    | [string, string, string, string, string, string, string, string, string, string, string]
+    | [string, string, string, string, string, string, string, string, string, string, string, string];
+}
+export interface FoodNutritionFillResult {
+  suggestions?: FoodNutritionSuggestion[];
+  notFound?: string[];
+}
+export interface FoodNutritionSuggestion {
+  foodId: string;
+  foodName: string;
+  caloriesKcal?: number | null;
+  proteinG?: number | null;
+  carbsG?: number | null;
+  fatG?: number | null;
+  fiberG?: number | null;
+  sugarG?: number | null;
+  saltG?: number | null;
+  gramsPerCup?: number | null;
+  gramsPerPiece?: number | null;
+  source?: "aldi" | "reference" | "estimate";
+  note?: string | null;
+}
+export interface FoodPriceFillResult {
+  suggestions?: FoodPriceSuggestion[];
+  notFound?: string[];
+}
+export interface FoodPriceSuggestion {
+  foodId: string;
+  foodName: string;
+  pricePounds?: number | null;
+  quantity?: number | null;
+  unit?: string | null;
+  product?: string | null;
+  note?: string | null;
 }
 export interface IngredientConfidence {
   average?: number | null;

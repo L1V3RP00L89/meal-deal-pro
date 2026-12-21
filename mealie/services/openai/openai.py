@@ -403,6 +403,83 @@ class OpenAIService(BaseService):
 
         return None
 
+    async def get_response_with_web_search(
+        self,
+        prompt: str,
+        message: str,
+        *,
+        response_schema: type[T],
+        allowed_domains: list[str] | None = None,
+        max_searches: int = 10,
+    ) -> T | None:
+        """
+        Like get_response, but lets Claude search the web before answering. Anthropic providers only:
+        the search runs server-side, so this needs the native Anthropic provider type.
+        """
+        import anthropic
+        from anthropic import AsyncAnthropic
+
+        provider = self._get_provider()
+        if provider.provider_type != "anthropic":
+            raise OpenAINotEnabledException("This feature needs an Anthropic (Claude) AI provider")
+
+        client = AsyncAnthropic(
+            base_url=provider.base_url or None,
+            api_key=provider.api_key,
+            timeout=provider.timeout,
+            default_headers=provider.request_headers or None,
+        )
+        tool_name = "respond"
+        search_tool: dict = {"type": "web_search_20250305", "name": "web_search", "max_uses": max_searches}
+        if allowed_domains:
+            search_tool["allowed_domains"] = allowed_domains
+        respond_tool = {
+            "name": tool_name,
+            "description": "Return the final answer in this exact structure, after searching.",
+            "input_schema": response_schema.model_json_schema(),
+        }
+        messages: list[dict] = [{"role": "user", "content": [{"type": "text", "text": message}]}]
+
+        def _answer(msg) -> T | None:
+            for block in msg.content:
+                if block.type == "tool_use" and block.name == tool_name:
+                    return response_schema.parse_openai_response(json.dumps(block.input))
+            return None
+
+        try:
+            for _ in range(6):
+                result = await client.messages.create(
+                    model=provider.model,
+                    max_tokens=16000,
+                    system=prompt,
+                    messages=messages,  # type: ignore[arg-type]
+                    tools=[search_tool, respond_tool],  # type: ignore[list-item]
+                )
+                if (answer := _answer(result)) is not None:
+                    return answer
+                if result.stop_reason not in ("pause_turn", "end_turn"):
+                    break
+                messages.append(
+                    {"role": "assistant", "content": [b.model_dump(exclude_none=True) for b in result.content]}
+                )
+                if result.stop_reason == "end_turn":
+                    messages.append({"role": "user", "content": [{"type": "text", "text": "Now call respond."}]})
+                    final = await client.messages.create(
+                        model=provider.model,
+                        max_tokens=16000,
+                        system=prompt,
+                        messages=messages,  # type: ignore[arg-type]
+                        tools=[search_tool, respond_tool],  # type: ignore[list-item]
+                        tool_choice={"type": "tool", "name": tool_name},
+                    )
+                    return _answer(final)
+        except anthropic.RateLimitError as e:
+            raise exceptions.RateLimitError(str(e)) from e
+        except Exception as e:
+            raise Exception(f"Anthropic Request Failed. {e.__class__.__name__}: {e}") from e
+
+        return None
+
     async def _get_raw_response(
         self, prompt: str, content: list[dict], response_schema: type[T], provider: AIProviderOut
     ) -> T | None:

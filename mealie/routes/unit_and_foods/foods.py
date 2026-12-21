@@ -8,6 +8,11 @@ from mealie.routes._base.controller import controller
 from mealie.routes._base.mixins import HttpRepo
 from mealie.routes._base.routers import MealieCrudRoute
 from mealie.schema import mapper
+from mealie.schema.recipe.food_ai import (
+    FoodAIFillRequest,
+    FoodNutritionFillResult,
+    FoodPriceFillResult,
+)
 from mealie.schema.recipe.recipe_ingredient import (
     CreateIngredientFood,
     IngredientFood,
@@ -16,7 +21,9 @@ from mealie.schema.recipe.recipe_ingredient import (
     SaveIngredientFood,
 )
 from mealie.schema.response.pagination import PaginationQuery
-from mealie.schema.response.responses import SuccessResponse
+from mealie.schema.response.responses import ErrorResponse, SuccessResponse
+from mealie.services.household_services.food_data_ai_service import FoodDataAIService
+from mealie.services.openai.openai import OpenAINotEnabledException
 
 router = APIRouter(prefix="/foods", tags=["Recipes: Foods"], route_class=MealieCrudRoute)
 
@@ -61,6 +68,31 @@ class IngredientFoodsController(BaseUserController):
         except Exception as e:
             self.logger.error(e)
             raise HTTPException(500, "Failed to merge foods") from e
+
+    def _ai_fill_service(self) -> FoodDataAIService:
+        self.checks.can_organize()
+        settings = self.repos.group_ai_provider_settings.get_one(self.group_id)
+        if not (settings and settings.ai_enabled):
+            raise HTTPException(400, ErrorResponse.respond(message="No AI provider is configured for this group"))
+        return FoodDataAIService(self.repos)
+
+    @router.post("/ai-fill/prices", response_model=FoodPriceFillResult)
+    async def ai_fill_prices(self, data: FoodAIFillRequest):
+        """Suggest Aldi UK prices for foods using Claude. Returns suggestions only; nothing is saved."""
+        service = self._ai_fill_service()
+        try:
+            return await service.suggest_prices(data.food_ids)
+        except OpenAINotEnabledException as e:
+            raise HTTPException(400, ErrorResponse.respond(message=e.message)) from e
+
+    @router.post("/ai-fill/nutrition", response_model=FoodNutritionFillResult)
+    async def ai_fill_nutrition(self, data: FoodAIFillRequest):
+        """Suggest per-100g nutrition for foods using Claude. Returns suggestions only; nothing is saved."""
+        service = self._ai_fill_service()
+        try:
+            return await service.suggest_nutrition(data.food_ids)
+        except OpenAINotEnabledException as e:
+            raise HTTPException(400, ErrorResponse.respond(message=e.message)) from e
 
     @router.get("/{item_id}", response_model=IngredientFood)
     def get_one(self, item_id: UUID4):

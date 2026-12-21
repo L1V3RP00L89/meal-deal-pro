@@ -1,5 +1,9 @@
 export interface _Master_ {
   OpenAICompiledSource: OpenAICompiledSource;
+  OpenAIFoodNutrition: OpenAIFoodNutrition;
+  OpenAIFoodNutritionList: OpenAIFoodNutritionList;
+  OpenAIFoodPrice: OpenAIFoodPrice;
+  OpenAIFoodPrices: OpenAIFoodPrices;
   OpenAIIngredient: OpenAIIngredient;
   OpenAIIngredients: OpenAIIngredients;
   OpenAIOrganizers: OpenAIOrganizers;
@@ -35,6 +39,96 @@ export interface OpenAICompiledSource {
    * URL of the recipe's image, but only if one appears in the source. Never guess a URL.
    */
   image_url?: string | null;
+}
+export interface OpenAIFoodNutrition {
+  /**
+   * The food name, copied exactly as given in the request
+   */
+  name: string;
+  /**
+   * False if no trustworthy values could be found
+   */
+  found: boolean;
+  /**
+   * Energy in kcal (not kJ) per 100 g
+   */
+  calories_kcal?: number | null;
+  /**
+   * Protein in grams per 100 g
+   */
+  protein_g?: number | null;
+  /**
+   * Carbohydrate in grams per 100 g
+   */
+  carbs_g?: number | null;
+  /**
+   * Fat in grams per 100 g
+   */
+  fat_g?: number | null;
+  /**
+   * Fibre in grams per 100 g
+   */
+  fiber_g?: number | null;
+  /**
+   * Sugars in grams per 100 g
+   */
+  sugar_g?: number | null;
+  /**
+   * Salt in grams per 100 g
+   */
+  salt_g?: number | null;
+  /**
+   * Typical grams in one US cup, if sensible for this food
+   */
+  grams_per_cup?: number | null;
+  /**
+   * Typical edible grams of one piece/item, if countable
+   */
+  grams_per_piece?: number | null;
+  /**
+   * aldi = the retailer's product page; reference = a published food table; estimate = other
+   */
+  source: "aldi" | "reference" | "estimate";
+  /**
+   * Short caveat, e.g. product guess or per-100ml values
+   */
+  note?: string | null;
+}
+export interface OpenAIFoodNutritionList {
+  foods: OpenAIFoodNutrition[];
+}
+export interface OpenAIFoodPrice {
+  /**
+   * The food name, copied exactly as given in the request
+   */
+  name: string;
+  /**
+   * False if no suitable product could be found
+   */
+  found: boolean;
+  /**
+   * Shelf price of the product in pounds (GBP), no promotions
+   */
+  price_pounds?: number | null;
+  /**
+   * Pack size as a number, e.g. 1500 for a 1.5 kg pack
+   */
+  quantity?: number | null;
+  /**
+   * Unit of the pack size, chosen from the allowed unit names
+   */
+  unit?: string | null;
+  /**
+   * Product name and brand as listed by the shop
+   */
+  product?: string | null;
+  /**
+   * Short caveat, e.g. when the product choice was a guess
+   */
+  note?: string | null;
+}
+export interface OpenAIFoodPrices {
+  foods: OpenAIFoodPrice[];
 }
 export interface OpenAIIngredient {
   /**
