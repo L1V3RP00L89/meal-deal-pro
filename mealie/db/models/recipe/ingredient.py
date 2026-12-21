@@ -282,6 +282,18 @@ class IngredientFoodModel(SqlAlchemyBase, BaseMixins):
     price_unit_id: FilterableColumn[GUID | None] = mapped_column(GUID, ForeignKey("ingredient_units.id"), index=True)
     price_unit: Mapped[IngredientUnitModel | None] = orm.relationship(IngredientUnitModel, uselist=False)
 
+    # Nutrition, per 100 g of this food. All nullable: unset means "no data" rather than zero.
+    # grams_per_cup / grams_per_piece let volume (cup) and count (1 egg) quantities convert to grams.
+    calories_per_100g: FilterableColumn[float | None] = mapped_column(Float)
+    protein_g_per_100g: FilterableColumn[float | None] = mapped_column(Float)
+    carbs_g_per_100g: FilterableColumn[float | None] = mapped_column(Float)
+    fat_g_per_100g: FilterableColumn[float | None] = mapped_column(Float)
+    fiber_g_per_100g: FilterableColumn[float | None] = mapped_column(Float)
+    sugar_g_per_100g: FilterableColumn[float | None] = mapped_column(Float)
+    salt_mg_per_100g: FilterableColumn[float | None] = mapped_column(Float)
+    grams_per_cup: FilterableColumn[float | None] = mapped_column(Float)
+    grams_per_piece: FilterableColumn[float | None] = mapped_column(Float)
+
     def _set_substitutions(self, session: Session, group_id: GUID, substitutions: list[dict] | None) -> None:
         """
         Builds the substitution rows by hand, since auto_init creates any related row it

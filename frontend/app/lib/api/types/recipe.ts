@@ -169,6 +169,15 @@ export interface CreateIngredientFood {
   pricePence?: number | null;
   priceUnitQuantity?: number | null;
   priceUnitId?: string | null;
+  caloriesPer100g?: number | null;
+  proteinGPer100g?: number | null;
+  carbsGPer100g?: number | null;
+  fatGPer100g?: number | null;
+  fiberGPer100g?: number | null;
+  sugarGPer100g?: number | null;
+  saltMgPer100g?: number | null;
+  gramsPerCup?: number | null;
+  gramsPerPiece?: number | null;
 }
 export interface CreateIngredientFoodAlias {
   name: string;
@@ -258,6 +267,15 @@ export interface IngredientFood {
   pricePence?: number | null;
   priceUnitQuantity?: number | null;
   priceUnitId?: string | null;
+  caloriesPer100g?: number | null;
+  proteinGPer100g?: number | null;
+  carbsGPer100g?: number | null;
+  fatGPer100g?: number | null;
+  fiberGPer100g?: number | null;
+  sugarGPer100g?: number | null;
+  saltMgPer100g?: number | null;
+  gramsPerCup?: number | null;
+  gramsPerPiece?: number | null;
   label?: MultiPurposeLabelSummary | null;
   priceUnit?: IngredientUnit | null;
   createdAt?: string | null;
@@ -714,6 +732,15 @@ export interface SaveIngredientFood {
   pricePence?: number | null;
   priceUnitQuantity?: number | null;
   priceUnitId?: string | null;
+  caloriesPer100g?: number | null;
+  proteinGPer100g?: number | null;
+  carbsGPer100g?: number | null;
+  fatGPer100g?: number | null;
+  fiberGPer100g?: number | null;
+  sugarGPer100g?: number | null;
+  saltMgPer100g?: number | null;
+  gramsPerCup?: number | null;
+  gramsPerPiece?: number | null;
   groupId: string;
 }
 export interface SaveIngredientUnit {

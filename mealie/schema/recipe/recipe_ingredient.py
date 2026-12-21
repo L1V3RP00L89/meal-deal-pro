@@ -260,6 +260,18 @@ class CreateIngredientFood(UnitFoodBase):
     price_unit_quantity: float | None = Field(None, gt=0)
     price_unit_id: UUID4 | None = None
 
+    # Nutrition per 100 g (salt in mg). None means no data, not zero. grams_per_cup and
+    # grams_per_piece convert cup and count quantities to grams.
+    calories_per_100g: float | None = Field(None, ge=0)
+    protein_g_per_100g: float | None = Field(None, ge=0)
+    carbs_g_per_100g: float | None = Field(None, ge=0)
+    fat_g_per_100g: float | None = Field(None, ge=0)
+    fiber_g_per_100g: float | None = Field(None, ge=0)
+    sugar_g_per_100g: float | None = Field(None, ge=0)
+    salt_mg_per_100g: float | None = Field(None, ge=0)
+    grams_per_cup: float | None = Field(None, ge=0)
+    grams_per_piece: float | None = Field(None, ge=0)
+
     @field_validator("substitutions", mode="before")
     def remove_empty_substitutions(cls, v):
         return SubstitutionBase.prune(v)
