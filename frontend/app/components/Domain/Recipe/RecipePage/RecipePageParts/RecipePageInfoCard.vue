@@ -73,6 +73,14 @@
                 class="mb-4"
               />
             </div>
+            <div class="mx-6">
+              <RecipeNutritionCard
+                :recipe-slug="recipe.slug"
+                :recipe-name="recipe.name"
+                :scale="recipeScale"
+                class="mb-4"
+              />
+            </div>
           </v-container>
         </v-card-text>
       </v-card>
@@ -92,6 +100,7 @@ import RecipeRating from "~/components/Domain/Recipe/RecipeRating.vue";
 import RecipeLastMade from "~/components/Domain/Recipe/RecipeLastMade.vue";
 import RecipeTimeCard from "~/components/Domain/Recipe/RecipeTimeCard.vue";
 import RecipeCostCard from "~/components/Domain/Recipe/RecipeCostCard.vue";
+import RecipeNutritionCard from "~/components/Domain/Recipe/RecipeNutritionCard.vue";
 import RecipeYield from "~/components/Domain/Recipe/RecipeYield.vue";
 import RecipePageInfoCardImage from "~/components/Domain/Recipe/RecipePage/RecipePageParts/RecipePageInfoCardImage.vue";
 import type { Recipe } from "~/lib/api/types/recipe";

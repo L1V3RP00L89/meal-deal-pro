@@ -139,3 +139,14 @@ def test_per_serving_is_none_without_servings():
 
     assert summary.total.calories == 50
     assert summary.per_serving is None
+
+
+def test_yield_quantity_is_used_when_servings_is_unset():
+    ingredient = RecipeIngredient(quantity=1200, unit=GRAM, food=food(calories_per_100g=50))
+    recipe = make_recipe([ingredient], servings=0)
+    recipe.recipe_yield_quantity = 12
+    summary = calculate_recipe_nutrition(recipe)
+
+    assert summary.servings == 12
+    assert summary.per_serving is not None
+    assert summary.per_serving.calories == pytest.approx(50)

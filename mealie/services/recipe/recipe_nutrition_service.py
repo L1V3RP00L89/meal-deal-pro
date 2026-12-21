@@ -153,7 +153,8 @@ def calculate_recipe_nutrition(recipe: Recipe) -> RecipeNutritionSummary:
             **{field: amount + getattr(result.nutrition, field) for field, amount in totals.model_dump().items()}
         )
 
-    servings = recipe.recipe_servings or 0
+    # a recipe that only sets a yield ("12 muffins") counts that as its servings
+    servings = recipe.recipe_servings or recipe.recipe_yield_quantity or 0
 
     return RecipeNutritionSummary(
         total=totals,
