@@ -75,6 +75,9 @@ class AIProvider(SqlAlchemyBase, BaseMixins):
     )
 
     name: orm.Mapped[str] = orm.mapped_column(sa.String, index=True, nullable=False)
+    provider_type: orm.Mapped[str] = orm.mapped_column(
+        sa.String, nullable=False, default="openai", server_default="openai"
+    )
     base_url: orm.Mapped[str | None] = orm.mapped_column(sa.String, nullable=True)
     api_key: orm.Mapped[str] = orm.mapped_column(sa.String, nullable=False)
     model: orm.Mapped[str] = orm.mapped_column(sa.String, nullable=False)

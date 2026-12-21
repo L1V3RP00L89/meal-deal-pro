@@ -341,9 +341,74 @@ class OpenAIService(BaseService):
             )
         return "\n".join(content_parts)
 
+    @staticmethod
+    def _to_anthropic_content(content: list[dict]) -> list[dict]:
+        """Convert OpenAI-style content parts (text / image_url) into Anthropic content blocks."""
+        blocks: list[dict] = []
+        for part in content:
+            part_type = part.get("type")
+            if part_type == "text":
+                blocks.append({"type": "text", "text": part["text"]})
+            elif part_type == "image_url":
+                url: str = part["image_url"]["url"]
+                if url.startswith("data:"):
+                    header, _, data = url.partition(",")
+                    media_type = header[len("data:") :].split(";")[0] or "image/jpeg"
+                    blocks.append(
+                        {"type": "image", "source": {"type": "base64", "media_type": media_type, "data": data}}
+                    )
+                else:
+                    blocks.append({"type": "image", "source": {"type": "url", "url": url}})
+            else:
+                raise ValueError(f"Anthropic providers do not support '{part_type}' attachments")
+        return blocks
+
+    async def _get_anthropic_response(
+        self, prompt: str, content: list[dict], response_schema: type[T], provider: AIProviderOut
+    ) -> T | None:
+        """
+        Structured output via Anthropic tool use: the response schema is exposed as a single tool the
+        model is forced to call, and the tool input is validated back into the schema.
+        """
+        from anthropic import AsyncAnthropic
+
+        client = AsyncAnthropic(
+            base_url=provider.base_url or None,
+            api_key=provider.api_key,
+            timeout=provider.timeout,
+            default_headers=provider.request_headers or None,
+        )
+        tool_name = "respond"
+        message = await client.messages.create(
+            model=provider.model,
+            max_tokens=16000,
+            system=prompt,
+            messages=[{"role": "user", "content": self._to_anthropic_content(content)}],
+            tools=[
+                {
+                    "name": tool_name,
+                    "description": "Return the final answer in this exact structure.",
+                    "input_schema": response_schema.model_json_schema(),
+                }
+            ],
+            tool_choice={"type": "tool", "name": tool_name},
+        )
+
+        if message.stop_reason == "max_tokens":
+            raise ValueError("Anthropic response was cut off (max_tokens reached)")
+
+        for block in message.content:
+            if block.type == "tool_use" and block.name == tool_name:
+                return response_schema.parse_openai_response(json.dumps(block.input))
+
+        return None
+
     async def _get_raw_response(
         self, prompt: str, content: list[dict], response_schema: type[T], provider: AIProviderOut
     ) -> T | None:
+        if provider.provider_type == "anthropic":
+            return await self._get_anthropic_response(prompt, content, response_schema, provider)
+
         import openai
         from openai.types.chat import ChatCompletion
 
@@ -388,7 +453,8 @@ class OpenAIService(BaseService):
         attachments: list[OpenAIAttachment] | None = None,
         provider: AIProviderOut | None = None,
     ) -> T | None:
-        """Send data to OpenAI and return the response message content"""
+        """Send data to the configured AI provider and return the response message content"""
+        import anthropic
         import openai
 
         try:
@@ -399,6 +465,8 @@ class OpenAIService(BaseService):
 
             return await self._get_raw_response(prompt, user_messages, response_schema, provider)
         except openai.RateLimitError as e:
+            raise exceptions.RateLimitError(str(e)) from e
+        except anthropic.RateLimitError as e:
             raise exceptions.RateLimitError(str(e)) from e
         except Exception as e:
             raise Exception(f"OpenAI Request Failed. {e.__class__.__name__}: {e}") from e

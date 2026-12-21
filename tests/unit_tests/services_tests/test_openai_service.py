@@ -387,3 +387,56 @@ async def test_get_response_raises_on_content_filter_finish_reason(settings_stub
 
     with pytest.raises(Exception, match="content filter"):
         await svc.get_response("system prompt", "hello", response_schema=_SampleSchema, provider=_make_provider())
+
+
+def test_to_anthropic_content_converts_text_and_images():
+    blocks = OpenAIService._to_anthropic_content(
+        [
+            {"type": "text", "text": "hello"},
+            {"type": "image_url", "image_url": {"url": "data:image/jpeg;base64,QUJD"}},
+            {"type": "image_url", "image_url": {"url": "https://example.com/a.png"}},
+        ]
+    )
+
+    assert blocks == [
+        {"type": "text", "text": "hello"},
+        {"type": "image", "source": {"type": "base64", "media_type": "image/jpeg", "data": "QUJD"}},
+        {"type": "image", "source": {"type": "url", "url": "https://example.com/a.png"}},
+    ]
+
+
+def test_to_anthropic_content_rejects_audio():
+    with pytest.raises(ValueError, match="input_audio"):
+        OpenAIService._to_anthropic_content([{"type": "input_audio", "input_audio": {}}])
+
+
+@pytest.mark.asyncio
+async def test_get_response_anthropic_uses_forced_tool_use(settings_stub, monkeypatch):
+    import anthropic
+
+    captured: dict = {}
+
+    class _FakeMessages:
+        async def create(self, **kwargs):
+            captured.update(kwargs)
+            return SimpleNamespace(
+                stop_reason="tool_use",
+                content=[SimpleNamespace(type="tool_use", name="respond", input={"answer": "hi"})],
+            )
+
+    class _FakeAnthropic:
+        def __init__(self, **_):
+            self.messages = _FakeMessages()
+
+    monkeypatch.setattr(anthropic, "AsyncAnthropic", _FakeAnthropic)
+
+    provider = _make_test_provider().model_copy(
+        update={"provider_type": "anthropic", "model": "claude-sonnet-5-5", "base_url": None}
+    )
+    svc = OpenAIService(_make_mock_repos())
+    result = await svc.get_response("system prompt", "hello", response_schema=_SampleSchema, provider=provider)
+
+    assert result is not None and result.answer == "hi"
+    assert captured["tool_choice"] == {"type": "tool", "name": "respond"}
+    assert captured["system"] == "system prompt"
+    assert captured["tools"][0]["input_schema"] == _SampleSchema.model_json_schema()

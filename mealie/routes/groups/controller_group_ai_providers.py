@@ -58,6 +58,7 @@ class GroupAIProviderController(BaseUserController):
         provider = AIProviderOut(
             id=uuid4(),
             name=data.name,
+            provider_type=data.provider_type,
             base_url=data.base_url,
             api_key=data.api_key,
             model=data.model,
@@ -87,6 +88,7 @@ class GroupAIProviderController(BaseUserController):
             provider = provider.model_copy(
                 update={
                     "name": overrides.name,
+                    "provider_type": overrides.provider_type,
                     "base_url": overrides.base_url,
                     "model": overrides.model,
                     "timeout": overrides.timeout,

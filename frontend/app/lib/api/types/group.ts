@@ -31,6 +31,7 @@ export interface _Master_ {
 }
 export interface AIProviderCreate {
   name: string;
+  providerType?: "openai" | "anthropic";
   baseUrl?: string | null;
   model: string;
   timeout?: number;
@@ -43,6 +44,7 @@ export interface AIProviderCreate {
 }
 export interface AIProviderOut {
   name: string;
+  providerType?: "openai" | "anthropic";
   baseUrl?: string | null;
   model: string;
   timeout?: number;
@@ -56,6 +58,7 @@ export interface AIProviderOut {
 }
 export interface AIProviderSave {
   name: string;
+  providerType?: "openai" | "anthropic";
   baseUrl?: string | null;
   model: string;
   timeout?: number;
@@ -95,6 +98,7 @@ export interface AIProviderTestResult {
 }
 export interface AIProviderUpdate {
   name: string;
+  providerType?: "openai" | "anthropic";
   baseUrl?: string | null;
   model: string;
   timeout?: number;

@@ -1,4 +1,4 @@
-from typing import Any, Self
+from typing import Any, Literal, Self
 
 from pydantic import UUID4, ConfigDict, Field, ValidationInfo, computed_field, field_validator, model_validator
 from sqlalchemy.orm import joinedload, selectinload
@@ -10,6 +10,7 @@ from mealie.schema._mealie import MealieModel
 
 class AIProviderCreate(MealieModel):
     name: str
+    provider_type: Literal["openai", "anthropic"] = "openai"
     base_url: str | None = None
     api_key: str = Field("", exclude=True)
     model: str

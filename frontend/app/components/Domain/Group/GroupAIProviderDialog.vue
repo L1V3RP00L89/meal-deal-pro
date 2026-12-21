@@ -13,6 +13,16 @@
   >
     <v-card-text v-if="init" style="max-height: 70vh; overflow-y: auto;">
       <v-form ref="form" v-no-autofill>
+        <v-select
+          v-model="formData.providerType"
+          :items="providerTypes"
+          item-title="title"
+          item-value="value"
+          :label="$t('group.ai-provider-settings.provider-type')"
+          density="compact"
+          variant="outlined"
+          class="mb-4"
+        />
         <v-text-field
           v-model="formData.name"
           :label="$t('group.ai-provider-settings.provider-name')"
@@ -46,6 +56,7 @@
           class="mb-4"
         />
         <v-text-field
+          v-if="formData.providerType !== 'anthropic'"
           v-model="formData.baseUrl"
           :label="$t('group.ai-provider-settings.base-url')"
           :hint="$t('group.ai-provider-settings.base-url-description')"
@@ -141,7 +152,13 @@ const advancedPanel = ref<number | undefined>(undefined);
 
 const isEdit = computed(() => !!props.providerId);
 
+const providerTypes = [
+  { title: "OpenAI-compatible", value: "openai" },
+  { title: "Anthropic (Claude)", value: "anthropic" },
+];
+
 const defaultForm = () => ({
+  providerType: "openai" as "openai" | "anthropic",
   name: "",
   model: "",
   apiKey: "",
@@ -152,6 +169,14 @@ const defaultForm = () => ({
 });
 
 const formData = reactive(defaultForm());
+
+// Offer a sensible Claude model when switching to Anthropic with nothing entered yet
+watch(() => formData.providerType, (type) => {
+  if (type === "anthropic") {
+    formData.baseUrl = "";
+    if (!formData.model) formData.model = "claude-sonnet-5-5";
+  }
+});
 
 const testing = ref(false);
 const testResult = ref<AIProviderTestResult | null>(null);
@@ -199,6 +224,7 @@ watch(
     if (token !== requestToken) return;
     init.value = true;
     if (data) {
+      formData.providerType = data.providerType ?? "openai";
       formData.name = data.name;
       formData.model = data.model;
       formData.apiKey = "";
@@ -218,6 +244,7 @@ function handleSubmit() {
 
   if (isEdit.value && props.providerId) {
     const payload: AIProviderUpdate & { apiKey?: string } = {
+      providerType: formData.providerType,
       name: formData.name,
       model: formData.model,
       baseUrl: formData.baseUrl || null,
@@ -232,6 +259,7 @@ function handleSubmit() {
   }
   else {
     const createPayload = {
+      providerType: formData.providerType,
       name: formData.name,
       model: formData.model,
       apiKey: formData.apiKey,
@@ -261,6 +289,7 @@ async function handleTest() {
       // changed the model/base_url. If they left the API key blank (meaning "keep the existing
       // one"), the backend falls back to the saved key since we don't have that value here.
       const overrides: AIProviderUpdate & { apiKey?: string } = {
+        providerType: formData.providerType,
         name: formData.name,
         model: formData.model,
         baseUrl: formData.baseUrl || null,
@@ -275,6 +304,7 @@ async function handleTest() {
     }
     else {
       ({ data } = await testOne({
+        providerType: formData.providerType,
         name: formData.name,
         model: formData.model,
         apiKey: formData.apiKey,
