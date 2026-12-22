@@ -9,8 +9,12 @@ export interface _Master_ {
   CreatePlanEntry: CreatePlanEntry;
   CreateRandomEntry: CreateRandomEntry;
   DailyMealPlanCost: DailyMealPlanCost;
+  GeneratedMealDay: GeneratedMealDay;
+  GeneratedMealEntry: GeneratedMealEntry;
+  GeneratedMealPlan: GeneratedMealPlan;
   ListItem: ListItem;
   MealPlanCostSummary: MealPlanCostSummary;
+  MealPlanCriteria: MealPlanCriteria;
   MealPlanEntryCost: MealPlanEntryCost;
   PlanRulesCreate: PlanRulesCreate;
   PlanRulesOut: PlanRulesOut;
@@ -44,6 +48,33 @@ export interface MealPlanEntryCost {
   recipeId?: string | null;
   costPence?: number | null;
 }
+export interface GeneratedMealDay {
+  date: string;
+  calories?: number;
+  proteinG?: number;
+  costPence?: number;
+  nutritionIncomplete?: boolean;
+}
+export interface GeneratedMealEntry {
+  date: string;
+  entryType: PlanEntryType;
+  recipeId: string;
+  recipeName: string;
+  recipeSlug: string;
+  note?: string | null;
+  calories?: number | null;
+  proteinG?: number | null;
+  costPence?: number | null;
+}
+export interface GeneratedMealPlan {
+  entries?: GeneratedMealEntry[];
+  days?: GeneratedMealDay[];
+  totalCostPence?: number;
+  rationale?: string;
+  violations?: string[];
+  warnings?: string[];
+  skippedSlots?: number;
+}
 export interface ListItem {
   title?: string | null;
   text?: string;
@@ -57,6 +88,18 @@ export interface MealPlanCostSummary {
   pricedEntryCount?: number;
   unpricedEntryCount?: number;
   dailyCosts?: DailyMealPlanCost[];
+}
+export interface MealPlanCriteria {
+  startDate: string;
+  endDate: string;
+  entryTypes?: [PlanEntryType2, ...PlanEntryType2[]];
+  dailyCaloriesTarget?: number | null;
+  caloriesTolerancePct?: number;
+  dailyProteinMinG?: number | null;
+  budgetPounds?: number | null;
+  maxRepeats?: number;
+  exclusions?: string;
+  preferences?: string;
 }
 export interface PlanRulesCreate {
   day?: PlanRulesDay;

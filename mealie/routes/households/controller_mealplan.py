@@ -14,6 +14,7 @@ from mealie.schema import mapper
 from mealie.schema.meal_plan import CreatePlanEntry, ReadPlanEntry, SavePlanEntry, UpdatePlanEntry
 from mealie.schema.meal_plan.meal_plan_cost import MealPlanCostSummary
 from mealie.schema.meal_plan.new_meal import CreateRandomEntry, PlanEntryPagination, PlanEntryType
+from mealie.schema.meal_plan.plan_generation import GeneratedMealPlan, MealPlanCriteria
 from mealie.schema.meal_plan.plan_rules import PlanRulesDay
 from mealie.schema.recipe.recipe import Recipe
 from mealie.schema.response.pagination import PaginationQuery
@@ -23,7 +24,9 @@ from mealie.services.event_bus_service.event_types import (
     EventOperation,
     EventTypes,
 )
+from mealie.services.household_services.mealplan_ai_service import MealPlanAIService
 from mealie.services.household_services.mealplan_cost_service import calculate_mealplan_cost
+from mealie.services.openai.openai import OpenAINotEnabledException
 from mealie.services.query_filter.builder import QueryFilterBuilder
 from mealie.services.recipe.recipe_service import RecipeService
 
@@ -116,6 +119,28 @@ class GroupMealplanController(BaseCrudController):
         """
         entries = self.get_all(PaginationQuery(per_page=-1), start_date=start_date, end_date=end_date).items
         return calculate_mealplan_cost(entries, self.recipe_service, start_date, end_date)
+
+    @router.post("/generate", response_model=GeneratedMealPlan)
+    async def generate_plan(self, criteria: MealPlanCriteria):
+        """
+        Asks Claude to draft a plan from the household's own recipes for the given criteria. Returns a
+        preview only (with recomputed nutrition and cost, and any criteria it still misses); nothing is
+        saved. The client creates the entries it wants through POST /households/mealplans.
+        """
+        settings = self.repos.group_ai_provider_settings.get_one(self.group_id)
+        if not (settings and settings.ai_enabled):
+            raise HTTPException(
+                status_code=400, detail=ErrorResponse.respond(message="No AI provider is configured for this group")
+            )
+
+        existing = self.get_all(
+            PaginationQuery(per_page=-1), start_date=criteria.start_date, end_date=criteria.end_date
+        ).items
+        service = MealPlanAIService(self.repos, lambda recipe_id: self.recipe_service.get_one(recipe_id))
+        try:
+            return await service.generate(criteria, existing)
+        except OpenAINotEnabledException as e:
+            raise HTTPException(status_code=400, detail=ErrorResponse.respond(message=e.message)) from e
 
     @router.post("", response_model=ReadPlanEntry, status_code=201)
     def create_one(self, data: CreatePlanEntry):

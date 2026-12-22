@@ -2,6 +2,7 @@
 from .compiled_source import OpenAICompiledSource
 from .food_data import OpenAIFoodNutrition, OpenAIFoodNutritionList, OpenAIFoodPrice, OpenAIFoodPrices
 from .general import OpenAIText
+from .meal_plan import OpenAIMealPlan, OpenAIMealPlanEntry
 from .organizers import OpenAIOrganizers
 from .recipe import (
     OpenAIRecipe,
@@ -21,6 +22,8 @@ __all__ = [
     "OpenAIFoodPrices",
     "OpenAIIngredient",
     "OpenAIIngredients",
+    "OpenAIMealPlan",
+    "OpenAIMealPlanEntry",
     "OpenAIRecipe",
     "OpenAIRecipeIngredient",
     "OpenAIRecipeInstruction",

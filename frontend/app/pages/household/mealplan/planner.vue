@@ -6,6 +6,12 @@
       :recipes="weekRecipesWithScales"
       :shopping-lists="shoppingLists"
     />
+    <MealPlanAIGenerateDialog
+      v-model="aiDialog"
+      :start-date="format(weekRange.start, 'yyyy-MM-dd')"
+      :end-date="format(weekRange.end, 'yyyy-MM-dd')"
+      @applied="onAIApplied"
+    />
     <div :class="`d-flex ga-2 ${$vuetify.display.xs ? 'justify-center' : 'justify-start'}`">
       <v-btn :icon="$globals.icons.chevronLeft" flat rounded="md" density="comfortable" @click="() => changeWeek(-1)" />
       <v-menu
@@ -97,6 +103,11 @@
                 event: 'add-to-list',
                 disabled: !hasRecipes,
               },
+              ...(aiEnabled ? [{
+                icon: $globals.icons.robot,
+                text: $t('meal-plan.ai-generate'),
+                event: 'ai-generate',
+              }] : []),
               {
                 icon: $globals.icons.cog,
                 text: $t('general.settings'),
@@ -106,6 +117,7 @@
           },
         ]"
         @add-to-list="addAllToList"
+        @ai-generate="aiDialog = true"
         @edit="router.push({ name: TABS.edit, query: route.query })"
         @view="router.push({ name: TABS.view, query: route.query })"
         @settings="router.push('/household/mealplan/settings')"
@@ -127,6 +139,8 @@
 import { addDays, differenceInCalendarDays, format, isSameDay, isValid, parseISO } from "date-fns";
 import RecipeDialogAddToShoppingList from "~/components/Domain/Recipe/RecipeDialogAddToShoppingList.vue";
 import { useAddToShoppingListDialog } from "~/composables/shopping-list-page/use-add-to-shopping-list-dialog";
+import MealPlanAIGenerateDialog from "~/components/Domain/Mealplan/MealPlanAIGenerateDialog.vue";
+import { useGroupSelf } from "~/composables/use-groups";
 import { useMealplans } from "~/composables/use-group-mealplan";
 import { useMealplanCost } from "~/composables/use-mealplan-cost";
 import { useHouseholdSelf } from "~/composables/use-households";
@@ -245,7 +259,16 @@ watch(weekRange, (newRange) => {
 }, { immediate: true });
 
 const { mealplans, actions } = useMealplans(weekRange);
-const { costSummary, dailyCostByDate } = useMealplanCost(weekRange);
+const { costSummary, dailyCostByDate, refresh: refreshCost } = useMealplanCost(weekRange);
+
+const { group } = useGroupSelf();
+const aiEnabled = computed(() => !!group.value?.aiProviderSettings?.aiEnabled);
+const aiDialog = ref(false);
+
+async function onAIApplied() {
+  await actions.refreshAll();
+  await refreshCost();
+}
 
 function formatPence(pence: number): string {
   return (pence / 100).toFixed(2);

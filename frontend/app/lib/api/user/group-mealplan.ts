@@ -3,6 +3,8 @@ import { route } from "../base";
 import type {
   CreatePlanEntry,
   CreateRandomEntry,
+  GeneratedMealPlan,
+  MealPlanCriteria,
   MealPlanCostSummary,
   ReadPlanEntry,
   UpdatePlanEntry,
@@ -14,6 +16,7 @@ const routes = {
   mealplan: `${prefix}/households/mealplans`,
   random: `${prefix}/households/mealplans/random`,
   cost: `${prefix}/households/mealplans/cost`,
+  generate: `${prefix}/households/mealplans/generate`,
   mealplanId: (id: string | number) => `${prefix}/households/mealplans/${id}`,
 };
 
@@ -23,6 +26,11 @@ export class MealPlanAPI extends BaseCRUDAPI<CreatePlanEntry, ReadPlanEntry, Upd
 
   async setRandom(payload: CreateRandomEntry) {
     return await this.requests.post<ReadPlanEntry>(routes.random, payload);
+  }
+
+  // Preview only: nothing is saved until the entries are created through createOne
+  async generate(criteria: MealPlanCriteria) {
+    return await this.requests.post<GeneratedMealPlan>(routes.generate, criteria);
   }
 
   async getCost(startDate: string, endDate: string) {

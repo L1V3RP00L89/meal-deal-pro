@@ -422,3 +422,21 @@ def test_get_mealplan_with_rules_households_filter_includes_any_households(
         assert response.json()["recipe"]["slug"] == recipe.slug
     finally:
         unique_user.repos.group_meal_plan_rules.delete(rule.id)
+
+
+def test_generate_plan_requires_ai_provider(api_client: TestClient, unique_user: TestUser):
+    response = api_client.post(
+        api_routes.households_mealplans_generate,
+        json={"startDate": "2026-12-21", "endDate": "2026-12-27"},
+        headers=unique_user.token,
+    )
+    assert response.status_code == 400
+
+
+def test_generate_plan_rejects_ranges_over_14_days(api_client: TestClient, unique_user: TestUser):
+    response = api_client.post(
+        api_routes.households_mealplans_generate,
+        json={"startDate": "2026-12-01", "endDate": "2026-12-31"},
+        headers=unique_user.token,
+    )
+    assert response.status_code == 422

@@ -6,6 +6,8 @@ export interface _Master_ {
   OpenAIFoodPrices: OpenAIFoodPrices;
   OpenAIIngredient: OpenAIIngredient;
   OpenAIIngredients: OpenAIIngredients;
+  OpenAIMealPlan: OpenAIMealPlan;
+  OpenAIMealPlanEntry: OpenAIMealPlanEntry;
   OpenAIOrganizers: OpenAIOrganizers;
   OpenAIRecipe: OpenAIRecipe;
   OpenAIRecipeIngredient: OpenAIRecipeIngredient;
@@ -157,6 +159,31 @@ export interface OpenAIIngredients {
    * List of parsed ingredients.
    */
   ingredients?: OpenAIIngredient[];
+}
+export interface OpenAIMealPlan {
+  entries: OpenAIMealPlanEntry[];
+  /**
+   * Two or three sentences on how the plan meets the criteria
+   */
+  rationale: string;
+}
+export interface OpenAIMealPlanEntry {
+  /**
+   * The day, formatted YYYY-MM-DD
+   */
+  date: string;
+  /**
+   * The meal slot, exactly as listed in the request, e.g. dinner
+   */
+  entry_type: string;
+  /**
+   * The ref number of a recipe from the candidate list
+   */
+  recipe_ref: number;
+  /**
+   * Optional short note, e.g. 'leftovers from Monday'
+   */
+  note?: string | null;
 }
 export interface OpenAIOrganizers {
   /**
